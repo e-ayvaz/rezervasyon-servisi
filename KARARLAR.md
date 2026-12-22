@@ -37,6 +37,8 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | UTC farkı kullanıcıya sorulmaz; kalkış yeri ve tarihten bulunup gösterilir | Bilette yerel saat yazar. Fark yaz saatiyle değişir (Londra kışın UTC+0, yazın UTC+1); elle seçtirmek yanlış kademeye yol açabilir |
 | Tutar, tarih ve süre yazımı `src/shared/extensions` altındadır; React'e ve iadeye bağlı değildir | Her özellik aynı yazımı kullanır, ekran olmadan test edilir |
 | Form alanları `src/shared/ui` altında parametreyle çalışan ortak bileşenlerdir (`TextField`, `SelectField`, `RadioGroup`); iadeye özel metin ve seçenekler `features/refund/ui`'da kalır | Yeni bir ekran aynı alanları hazır kullanır. Atomic Design'ın bütün katmanları kurulmadı, tek ekran için fazla |
+| Snapshot yalnız arayüz bileşenlerinde kullanılır; API ve kural testlerinde beklenen değer elle yazılır | Snapshot "değişti" der, "yanlış" diyemez. Tutarda beklentiyi kodun kendisi üretmemeli |
+| Bileşen testleri için Vitest ve Testing Library; kural ve API testleri `node:test` ile kalır | Node, TSX dosyasını çalıştıramaz. `npm test` yine kurulum istemez |
 | Form değişince veya son geçerli an geçince sonuç silinir | Ekrandaki tutar her zaman ekrandaki bilete ait ve güncel olmalı |
 | Hatalı formda ilk hatalı alana odaklanılır; ekran çökerse yenileme düğmeli bir mesaj çıkar | Ekran okuyucu hatayı okumalı, sayfa boş kalmamalı |
 | Vergi ekranda tutar veya yüzde olarak girilir; hesaba ve API'ye her zaman tutar gider | KDV yüzdeli, havalimanı yolcu servis ücreti ise yolcu başına sabittir. İadede verginin yeniden hesaplanması değil, tahsil edilen tutar esastır |
@@ -90,7 +92,7 @@ Sonuç, kalkışa giden bir pist olarak çizildi. Gerçek pistlerde orta hat ı�
 - API anahtarı çağıran uygulamayı doğrular, yolcuyu değil. Kullanıcı tablosu ve kimlik sağlayıcı tanımlı olmadığı için oturum ve JWT eklenmedi; kurumun sistemi belli olunca yalnız `src/platform/auth.ts` değişir.
 - İstek sayacı süreç belleğindedir: birden fazla sunucuda ortak sayaç (ör. Redis) gerekir. Arayüz vekil sunucu üzerinden geldiği için bütün kullanıcıları tek IP sayılır; canlıda güvenilen vekilin adresi tanımlanmalıdır.
 - Anahtarı isteğe Vite geliştirme sunucusu ekler; canlıda bu işi yapan bir sunucu katmanı ve HTTPS gerekir. API varsayılan olarak yalnız `127.0.0.1` dinler.
-- Arayüz bileşenlerinin otomatik testi yok; mantıkları ayrı fonksiyonlarda test edildi, ekran tarayıcıda elle denendi.
+- Bileşen testleri jsdom'da çalışır; yerleşimi ve renkleri çizmez. Görünüm tarayıcıda elle denendi.
 - API sonucu, para biriminin en küçük biriminden küçük basamak içerebilir: 999,99 ücretin %80'i 799,992'dir, ekranda 800,00 görünür. Ödeme adımında ne yapılacağı açık (SORULAR 5).
 - Kalkıştan sonra istenen iadede kampanyalı bilet yalnız vergileri, tam ücretli bilet tamamını geri verir. Bu, önceki davranışla aynıdır.
 

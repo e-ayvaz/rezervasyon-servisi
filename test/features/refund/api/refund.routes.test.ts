@@ -40,9 +40,21 @@ test('tam ücretli bilet: tamamı, süreye bağlı alanlar boş', async () => {
   assert.deepEqual([data.total, data.remainingHours, data.validUntil, data.tiers], [1200, null, null, []]);
 });
 
-test('yanıt biçimi değişmedi (snapshot)', async (t) => {
-  t.assert.snapshot((await sendRequest(request)).json());
-  t.assert.snapshot((await sendRequest({ ...request, currency: 'XYZ' })).json());
+test('yanıt ortak zarfla ve sözleşmedeki alanlarla döner', async () => {
+  const meta = { requestId: 'request-1', timestamp: '2027-03-05T07:00:00.000Z' };
+  assert.deepEqual((await sendRequest(request)).json(), {
+    success: true,
+    data: {
+      currency: 'TRY', farePercent: 50, fareRefund: 500, taxRefund: 200, total: 700, remainingHours: 120,
+      calculatedAt: '2027-03-05T07:00:00.000Z', validUntil: '2027-03-07T07:00:00.000Z',
+      tiers: [{ minRemainingHours: 168, farePercent: 80 }, { minRemainingHours: 72, farePercent: 50 }],
+    },
+    error: null,
+    meta,
+  });
+  assert.deepEqual((await sendRequest({ ...request, currency: 'XYZ' })).json(), {
+    success: false, data: null, error: { code: 'INPUT_INVALID', message: 'Bilinmeyen para birimi: "XYZ"', field: 'currency' }, meta,
+  });
 });
 
 const rejectedRequests: [name: string, body: object, status: number, field: string][] = [
