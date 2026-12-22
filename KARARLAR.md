@@ -34,12 +34,12 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | Özellik bazlı klasörler: `src/features/refund/{domain,api,logic,ui}` | Yeni özellik aynı şemayla eklenir; kural, API'yi ve ekranı tanımaz |
 | Kod adları İngilizce; `src/iade.ts` eski Türkçe adları korur | Hazır testler ve mevcut import'lar çalışmaya devam eder |
 | `/v1` altındaki her uç anahtar ister, IP başına dakikada 60 istek kabul eder | Yeni eklenen uç da kendiliğinden korunur |
-| Anahtar yoksa servis başlamaz; anahtar tarayıcıya gitmez | Ayar unutulunca korumasız açılmamalı |
+| Canlıda (`npm start`) anahtar yoksa servis başlamaz; yerelde servis kendisi üretir. Anahtar tarayıcıya gitmez | Ayar unutulunca korumasız açılmamalı, projeyi deneyen de ayarla uğraşmamalı |
 | Beklenen tutarlar testlerde elle yazılır, snapshot yalnız ekran bileşenlerinde | Beklentiyi kodun kendisi üretmemeli |
 
 ## Bilerek yapmadıklarım
 
-- **Tam ücretli biletin kuralı:** Değişmedi, ücretin ve vergilerin tamamı iade edilir.
+- **Tam ücretli bilet:** Görev yalnız kampanyalı bileti istediği için ekranda yok. Hazır gelen kuralı ve testi değişmedi: ücretin ve vergilerin tamamı iade edilir.
 - **Havayolu iptali ve no-show:** Kural tanımlı değil (SORULAR 2 ve 3).
 - **Genel kural motoru, veritabanı, ödeme, kur çevrimi:** Bu görev için gerekmiyor.
 
