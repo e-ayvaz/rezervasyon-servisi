@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RefundPreview } from '../../../../src/features/refund/refund.contract.ts';
-import { formatShortInstant } from '../../../../src/features/refund/ui/format.ts';
-import { lampColor, projectRunway } from '../../../../src/features/refund/ui/runwayProjection.ts';
-import { scheduleTiers } from '../../../../src/features/refund/ui/tierSchedule.ts';
+import { formatShortInstant } from '../../../../src/shared/extensions/dateTime.ts';
+import { lampColor, projectRunway } from '../../../../src/features/refund/logic/runwayProjection.ts';
+import { scheduleTiers } from '../../../../src/features/refund/logic/tierSchedule.ts';
 
 // Kalkış: 10 Ocak 2027 10:00 İstanbul (07:00 UTC).
 const previewAt = (calculatedAt: string, farePercent: number): RefundPreview => ({

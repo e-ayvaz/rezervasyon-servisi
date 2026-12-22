@@ -1,4 +1,5 @@
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
+import type { FieldErrorKey, GeneralErrorKey } from '../logic/errorKeys.ts';
 
 const en = {
   title: 'Ticket refund calculator',
@@ -37,6 +38,8 @@ const en = {
   timeLeft: (duration: string) => `${duration} to departure.`,
   signsExplained: 'Signs show the share of the fare refunded.',
   lessThanAMinute: 'Less than 1 minute',
+  loading: 'Loading the form',
+  retry: 'Try again',
   crashed: 'The page stopped working. Reload it to continue.',
   reload: 'Reload page',
   now: 'Now',
@@ -51,19 +54,17 @@ const en = {
     departureMissing: 'Choose the departure date and time.',
     departureInvalid: 'This time does not exist at the departure location. Choose another time.',
     invalid: 'This value was not accepted. Check it and try again.',
-  },
+  } satisfies Record<FieldErrorKey, string>,
   generalErrors: {
     connection: 'The refund service could not be reached. Check your connection and try again.',
     rateLimited: 'Too many requests. Try again in a minute.',
     unauthorized: 'This app is not authorised to use the refund service.',
     expired: 'The refund amount has changed because the departure is closer. Calculate again.',
     unexpected: 'The refund could not be calculated. Try again.',
-  },
+  } satisfies Record<GeneralErrorKey, string>,
 };
 
 export type Messages = typeof en;
-export type FieldErrorKey = keyof Messages['fieldErrors'];
-export type GeneralErrorKey = keyof Messages['generalErrors'];
 
 const tr: Messages = {
   title: 'Bilet iadesi hesaplama',
@@ -102,6 +103,8 @@ const tr: Messages = {
   timeLeft: (duration) => `Kalkışa ${duration} var.`,
   signsExplained: 'Tabelalar ücretin iade edilen kısmını gösterir.',
   lessThanAMinute: '1 dakikadan az',
+  loading: 'Form yükleniyor',
+  retry: 'Yeniden dene',
   crashed: 'Sayfa çalışmayı durdurdu. Devam etmek için yeniden yükleyin.',
   reload: 'Sayfayı yenile',
   now: 'Şimdi',

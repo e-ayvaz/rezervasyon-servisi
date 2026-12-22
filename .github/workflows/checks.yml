@@ -1,0 +1,116 @@
+name: Checks
+
+# PR açılınca ve açık PR'a her yeni commit gelince çalışır; branch açmak veya push tek başına başlatmaz.
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 26
+
+jobs:
+  # Test klasörlerini kendisi bulur: yeni klasör eklenince bu dosya değişmeden yeni bir iş açılır.
+  find-tests:
+    name: Find test folders
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      folders: ${{ steps.find.outputs.folders }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: find
+        run: |
+          folders=$(find test -name '*.test.ts' -o -name '*.test.tsx' | xargs -n1 dirname | sort -u | jq -Rsc 'split("\n") | map(select(. != ""))')
+          echo "$folders"
+          test "$folders" != '[]'
+          echo "folders=$folders" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: ${{ matrix.folder }}
+    needs: find-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: ${{ fromJSON(needs.find-tests.outputs.folders) }}
+    env:
+      FOLDER: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Node tests
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          files=("$FOLDER"/*.test.ts)
+          if [ ${#files[@]} -eq 0 ]; then echo "No .test.ts files"; exit 0; fi
+          node --experimental-strip-types --test "${files[@]}"
+      - name: Component tests
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          files=("$FOLDER"/*.test.tsx)
+          if [ ${#files[@]} -eq 0 ]; then echo "No .test.tsx files"; exit 0; fi
+          npx vitest run "${files[@]}"
+
+  # İade kuralı paket kurmadan çalışmalı ve sunucunun saat diliminden etkilenmemeli.
+  refund-rule:
+    name: Refund rule, no install, ${{ matrix.tz }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        tz: [UTC, Europe/Istanbul, America/New_York]
+    env:
+      TZ: ${{ matrix.tz }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: npm test
+
+  static:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [typecheck, lint, build]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run ${{ matrix.check }}
+
+  # PR'da tek bakışta sonuç; branch koruması yalnız bu işi zorunlu tutabilir.
+  all-checks:
+    name: All checks
+    if: always()
+    needs: [find-tests, tests, refund-rule, static]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do test "$result" = success; done

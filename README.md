@@ -24,7 +24,7 @@ API'yi tek başına çalıştırmak için en az 32 karakterlik bir anahtar gerek
     export API_TOKEN="$(node -p 'crypto.randomUUID()')"
     npm run api
 
-`POST /v1/refund-preview` iade tutarını hesaplar, kayıt oluşturmaz. Aynı `API_TOKEN` tanımlı bir terminalde:
+`GET /v1/refund-options` formun seçeneklerini ve başlangıç değerlerini verir. `POST /v1/refund-preview` iade tutarını hesaplar, kayıt oluşturmaz. Aynı `API_TOKEN` tanımlı bir terminalde:
 
     curl -s localhost:5030/v1/refund-preview -H "authorization: Bearer $API_TOKEN" -H 'content-type: application/json' -d '{"fareType":"promotional","fare":1000,"tax":200,"currency":"TRY","departureLocal":"2027-03-10T10:00","departureTimeZone":"Europe/Istanbul"}'
 

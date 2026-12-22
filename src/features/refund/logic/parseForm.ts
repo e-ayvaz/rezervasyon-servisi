@@ -1,9 +1,9 @@
 import { calculateTotal } from '../../../shared/core/amount.ts';
-import type { RefundPreviewRequest } from '../refund.contract.ts';
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { DepartureLocation, RefundPreviewRequest } from '../refund.contract.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
 import { resolveTimeZone } from './departureLocations.ts';
-import type { FieldErrorKey } from './messages.ts';
-import { roundUp } from './roundUp.ts';
+import type { FieldErrorKey } from './errorKeys.ts';
+import { roundUp } from '../../../shared/extensions/amount.ts';
 
 export type FormValues = {
   fareType: RefundPreviewRequest['fareType'];
@@ -45,7 +45,7 @@ export function taxAmount({ fare, taxMode, tax, currency }: Pick<FormValues, 'fa
   return taxBase === null || rate === null ? null : roundUp(calculateTotal(taxBase, rate, 0), currency);
 }
 
-export function parseForm(form: FormValues, locale: Locale): { request: RefundPreviewRequest } | { errors: FormErrors } {
+export function parseForm(form: FormValues, locations: readonly DepartureLocation[], locale: Locale): { request: RefundPreviewRequest } | { errors: FormErrors } {
   const fare = parseAmount(form.fare, locale);
   const tax = taxAmount(form, locale);
   const parsedTaxInput = form.taxMode === 'percent' ? parseRate(form.tax, locale) : tax;
@@ -62,7 +62,7 @@ export function parseForm(form: FormValues, locale: Locale): { request: RefundPr
       tax,
       currency: form.currency,
       departureLocal: form.departureLocal,
-      departureTimeZone: resolveTimeZone(form.departureLocation),
+      departureTimeZone: resolveTimeZone(form.departureLocation, locations),
     },
   };
 }

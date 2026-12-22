@@ -1,5 +1,5 @@
-import { LOCALES } from './locale.ts';
-import type { Locale } from './locale.ts';
+import { LOCALES } from '../core/locale.ts';
+import type { Locale } from '../core/locale.ts';
 
 const NAMES: Record<Locale, string> = { en: 'English', tr: 'Türkçe' };
 

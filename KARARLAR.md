@@ -16,7 +16,7 @@
 | İade zamanı (`now`), yolcunun iade talebinin alındığı an sayılır | Talep 72 saat sınırından önce gelip sonra işlenirse yolcu gecikmeden zarar görmemeli. README söylemiyor, varsayım |
 | Hesapta tutarlar yuvarlanmaz; işlem ondalık basamaklar korunarak yapılır | Kural yuvarlamadan söz etmiyor; tutarda fark oluşmamalı. Düz `number` hesabı 0,1 + 0,2 gibi toplamlarda hata üretiyordu. Bu düzeltme tam ücretli bilete de uygulanır |
 | Hesap para biriminden bağımsızdır; iade biletin para biriminde döner | Yüzde ve toplama her para biriminde aynıdır. Basamak sayısı varsayılmadığı için JPY (0) ve KWD (3) de doğru çalışır. Kullanılmayan bir para birimi alanı eklemedim |
-| Kod feature bazlı klasörlerde: `src/features/refund/{domain,api,ui}`; ortak parçalar `src/shared`, sunucu altyapısı `src/platform` | Yeni bir özellik aynı şemayla eklenir. `domain` Fastify ve React'i, arayüz de `domain`'i tanımaz. `src/iade.ts` giriş noktası olarak kaldı, mevcut import'lar bozulmadı |
+| Kod feature bazlı klasörlerde: `src/features/refund/{domain,api,logic,ui}`; ortak parçalar `src/shared`, sunucu altyapısı `src/platform` | Yeni bir özellik aynı şemayla eklenir. `domain` iade kuralıdır ve Fastify ile React'i tanımaz; `logic` formun React'siz mantığıdır; arayüz `domain`'i tanımaz. `src/iade.ts` giriş noktası olarak kaldı, mevcut import'lar bozulmadı |
 | Klasör, dosya, değişken, tip ve API alanı adları İngilizce; dokümanlar Türkçe, ekran iki dilli | Tek dilli kod okunur ve aranır. Tek istisna `src/iade.ts`: teslim alınan `iadeBedeli`, `kalanSaat` ve `Bilet` adlarını korur, içeride İngilizce modele çevirir. Hazır testler böylece aynı adlarla çalışır |
 | `npm test` komutu dosya deseniyle çalışır | `--test test/` Node 25'te `MODULE_NOT_FOUND` veriyordu |
 
@@ -26,17 +26,23 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 
 | Karar | Neden |
 |---|---|
-| Yalnız önizleme: `POST /v1/refund-preview` | Bilet kaynağı ve ödeme sistemi tanımlı değil. İade kaydı oluşturmak yetki, çift iade koruması ve veritabanı ister |
+| Ekranda sabit iş verisi yok: bilet türleri, para birimleri, kalkış yerleri, saat dilimleri, önerilen vergi oranı ve başlangıç değerleri `GET /v1/refund-options` ucundan gelir | Oran veya liste değişince ekran yeniden yayınlanmaz; hesaplama ucu aynı listelerle doğrular. Veri şimdilik `refundOptions.ts` dosyasında; veritabanı bağlanınca yalnız orası değişir. Ekran etiketleri çeviri olduğu için ekranda kalır |
+| Hesaplama yalnız önizleme: `POST /v1/refund-preview` | Bilet kaynağı ve ödeme sistemi tanımlı değil. İade kaydı oluşturmak yetki, çift iade koruması ve veritabanı ister |
 | Saat yalnız sunucudan gelir; istekteki fazla alan reddedilir | İstemci saati veya toplamı gönderip kademeyi değiştirememeli |
 | Tutar en fazla 10¹² olabilir; kalkış saati ve saat dilimi tam ücretli bilette de denetlenir | Dev tutar toplamı sonsuza taşırıp `null` döndürüyordu; tutarı etkilemese de bozuk tarih kabul edilmemeli |
 | Metin tutar sayıya çevrilmez | Fastify varsayılanı `"1000"`i kabul eder; tutarda tahmin istemiyorum |
+| Hata kodları servise özel değildir (`INPUT_INVALID`); ekranın istek kodu ortaktır ve bütün HTTP metotlarını destekler (`apiClient.ts`) | Yeni bir servis güvenliği, hata yönetimini ve istek kodunu hazır alır; kendi kuralını ve ucunu yazıp `buildApp.ts`'e bir satır ekler |
 | Yanıt cache'lenmez (`no-store`) | Tutar zamana bağlı; eski yanıt yanlış kademe gösterebilir |
 | Yanıtta kırılım ve son geçerli an var | Yolcuya tutarın nedeni ve ne zaman düşeceği söylenebilir |
 | UTC farkı kullanıcıya sorulmaz; kalkış yeri ve tarihten bulunup gösterilir | Bilette yerel saat yazar. Fark yaz saatiyle değişir (Londra kışın UTC+0, yazın UTC+1); elle seçtirmek yanlış kademeye yol açabilir |
+| Tutar, tarih ve süre yazımı `src/shared/extensions` altındadır; React'e ve iadeye bağlı değildir | Her özellik aynı yazımı kullanır, ekran olmadan test edilir |
+| Form alanları `src/shared/ui` altında parametreyle çalışan ortak bileşenlerdir (`TextField`, `SelectField`, `RadioGroup`); iadeye özel metin ve seçenekler `features/refund/ui`'da kalır | Yeni bir ekran aynı alanları hazır kullanır. Atomic Design'ın bütün katmanları kurulmadı, tek ekran için fazla |
+| Snapshot yalnız arayüz bileşenlerinde kullanılır; API ve kural testlerinde beklenen değer elle yazılır | Snapshot "değişti" der, "yanlış" diyemez. Tutarda beklentiyi kodun kendisi üretmemeli |
+| Bileşen testleri için Vitest ve Testing Library; kural ve API testleri `node:test` ile kalır | Node, TSX dosyasını çalıştıramaz. `npm test` yine kurulum istemez |
 | Form değişince veya son geçerli an geçince sonuç silinir | Ekrandaki tutar her zaman ekrandaki bilete ait ve güncel olmalı |
 | Hatalı formda ilk hatalı alana odaklanılır; ekran çökerse yenileme düğmeli bir mesaj çıkar | Ekran okuyucu hatayı okumalı, sayfa boş kalmamalı |
 | Vergi ekranda tutar veya yüzde olarak girilir; hesaba ve API'ye her zaman tutar gider | KDV yüzdeli, havalimanı yolcu servis ücreti ise yolcu başına sabittir. İadede verginin yeniden hesaplanması değil, tahsil edilen tutar esastır |
-| Türkiye'den kalkışta vergi varsayılan olarak %20 gelir ve değiştirilebilir; yurt dışından kalkışta boş gelir | %20, yurt içi uçuşun genel KDV oranıdır (2007/13033 sayılı Karar; yolcu taşımacılığı indirimli listelerde yok). Oran yalnız `taxDefaults.ts` içindedir, iade hesabı bilmez |
+| Türkiye'den kalkışta vergi varsayılan olarak %20 gelir ve değiştirilebilir; yurt dışından kalkışta boş gelir | %20, yurt içi uçuşun genel KDV oranıdır (2007/13033 sayılı Karar; yolcu taşımacılığı indirimli listelerde yok). Oran sunucuda yalnız `refundOptions.ts` içindedir, iade hesabı bilmez |
 | Tutar ile yüzde arasında geçince yazılı değer silinir; %100 üstü reddedilir | Yazılı 200 TL fark edilmeden %200'e dönüşmemeli |
 | Ekranda tutarlar kuruşa yukarı yuvarlanır: 930,682 → 930,69. API tam tutarı döndürür | Yolcu kuruştan küçük bir tutar görmemeli, yuvarlama da onun aleyhine olmamalı. Basamak sayısı para biriminden gelir (JPY 0, KWD 3) |
 | Ekranda girilen vergi, isteğe konmadan önce kuruşa yukarı yuvarlanır | Tahsil edilen vergi kuruşludur. Yoksa 500,005 ücret iadesi ve 200,002 vergi ekranda 500,01 + 200,01, toplamı ise 700,01 görünürdü |
@@ -86,7 +92,7 @@ Sonuç, kalkışa giden bir pist olarak çizildi. Gerçek pistlerde orta hat ı�
 - API anahtarı çağıran uygulamayı doğrular, yolcuyu değil. Kullanıcı tablosu ve kimlik sağlayıcı tanımlı olmadığı için oturum ve JWT eklenmedi; kurumun sistemi belli olunca yalnız `src/platform/auth.ts` değişir.
 - İstek sayacı süreç belleğindedir: birden fazla sunucuda ortak sayaç (ör. Redis) gerekir. Arayüz vekil sunucu üzerinden geldiği için bütün kullanıcıları tek IP sayılır; canlıda güvenilen vekilin adresi tanımlanmalıdır.
 - Anahtarı isteğe Vite geliştirme sunucusu ekler; canlıda bu işi yapan bir sunucu katmanı ve HTTPS gerekir. API varsayılan olarak yalnız `127.0.0.1` dinler.
-- Arayüz bileşenlerinin otomatik testi yok; mantıkları ayrı fonksiyonlarda test edildi, ekran tarayıcıda elle denendi.
+- Bileşen testleri jsdom'da çalışır; yerleşimi ve renkleri çizmez. Görünüm tarayıcıda elle denendi.
 - API sonucu, para biriminin en küçük biriminden küçük basamak içerebilir: 999,99 ücretin %80'i 799,992'dir, ekranda 800,00 görünür. Ödeme adımında ne yapılacağı açık (SORULAR 5).
 - Kalkıştan sonra istenen iadede kampanyalı bilet yalnız vergileri, tam ücretli bilet tamamını geri verir. Bu, önceki davranışla aynıdır.
 
@@ -95,4 +101,5 @@ Sonuç, kalkışa giden bir pist olarak çizildi. Gerçek pistlerde orta hat ı�
 - `main`: teslim alınan orijinal hal. Paket git geçmişi olmadan geldiği için ilk commit budur.
 - `develop`: geliştirme. Feature branch'leri (`feature/...`) buradan açıldı ve buraya birleştirildi.
 - `develop` onaylanınca `main`'e birleştirilir.
+- `main` veya `develop`'a açılan her PR'da GitHub Actions çalışır (`.github/workflows/checks.yml`). Her test klasörü ayrı bir iştir ve kendiliğinden bulunur; iade kuralı ayrıca paket kurmadan üç saat diliminde denenir. Tip kontrolü, lint ve build de ayrı işlerdir. Kontroller desteklenen LTS sürümü Node 26 ile yapılır.
 - Hata düzeltmesi, yeni kural ve dokümanlar ayrı commit'lerdedir. Testler saat dilimi düzeltmesinden (`fix`) itibaren her commit'te geçer; önceki iki commit'te hazır gelen hata görünür.

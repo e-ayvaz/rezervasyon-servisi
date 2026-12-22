@@ -3,12 +3,10 @@ import type { ReactNode } from 'react';
 
 type FieldProps = { id: string; 'aria-invalid': boolean; 'aria-describedby': string | undefined; className: string };
 
-type Props = {
-  label: string;
-  hint?: string | undefined;
-  error?: string | undefined;
-  children: (fieldProps: FieldProps) => ReactNode;
-};
+/** Bütün form alanlarının ortak metinleri. Hata varsa ipucunun yerine o gösterilir. */
+export type FieldTexts = { label: string; hint?: string | undefined; error?: string | undefined };
+
+type Props = FieldTexts & { children: (fieldProps: FieldProps) => ReactNode };
 
 /** Etiket, ipucu ve hatayı form alanına erişilebilir biçimde bağlar. */
 export function FormField({ label, hint, error, children }: Props) {
