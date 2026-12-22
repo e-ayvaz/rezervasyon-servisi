@@ -53,6 +53,10 @@ const rejectedRequests: [name: string, body: object, status: number, field: stri
   ['saat dilimi zorunlu', { ...request, departureTimeZone: undefined }, 400, 'departureTimeZone'],
   ['geçersiz saat dilimi', { ...request, departureTimeZone: 'Mars/Olympus' }, 422, 'departureTimeZone'],
   ['bilinmeyen para birimi', { ...request, currency: 'XYZ' }, 422, 'currency'],
+  ['ödenemeyecek kadar büyük ücret', { ...request, fare: 1e308 }, 400, 'fare'],
+  ['ödenemeyecek kadar büyük vergi', { ...request, tax: 1e308 }, 400, 'tax'],
+  ['tam ücretli bilette bozuk kalkış saati', { ...request, fareType: 'full', departureLocal: 'abc' }, 422, 'departureLocal'],
+  ['tam ücretli bilette geçersiz saat dilimi', { ...request, fareType: 'full', departureTimeZone: 'Mars/Olympus' }, 422, 'departureTimeZone'],
   ['olmayan tarih', { ...request, departureLocal: '2027-02-30T10:00' }, 422, 'departureLocal'],
 ];
 for (const [name, body, status, field] of rejectedRequests) {
