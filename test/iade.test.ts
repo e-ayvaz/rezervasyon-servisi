@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { KAMPANYALI_IADE_KADEMELERI } from '../src/data/iadeKurallari.ts';
 import { iadeBedeli, kalanSaat } from '../src/iade.ts';
 import type { Bilet } from '../src/iade.ts';
 
@@ -50,4 +51,49 @@ test('iade kuruşa yuvarlanır, yarım kuruş yukarı', () => {
 
 test('kampanyalı bilette okunamayan kalkış saati sessizce hesaplanmaz', () => {
   assert.throws(() => iadeBedeli({ ...kampanyali, kalkisYerel: 'bozuk' }, kalkistanOnce(0)), RangeError);
+});
+
+// Tip dışı değerler dışarıdan gelen veriyi (JSON gibi) temsil eder; derleyici onları yakalayamaz.
+const gecersizBiletler: [ad: string, degisiklik: object][] = [
+  ['bilinmeyen tür', { tur: 'promosyon' }],
+  ['büyük harfli tür', { tur: 'TAM' }],
+  ['negatif ücret', { ucret: -1000 }],
+  ['negatif vergi', { vergi: -1 }],
+  ['eksik vergi', { vergi: undefined }],
+  ['NaN ücret', { ucret: NaN }],
+  ['sonsuz ücret', { ucret: Infinity }],
+  ['tam bilette metin tutar', { tur: 'tam', ucret: '1000', vergi: '200' }],
+];
+for (const [ad, degisiklik] of gecersizBiletler) {
+  test(`geçersiz bilet reddedilir: ${ad}`, () => {
+    const bilet = { ...kampanyali, ...degisiklik } as Bilet;
+    assert.throws(() => iadeBedeli(bilet, kalkistanOnce(168 * SAAT)), RangeError);
+  });
+}
+
+test('sıfır ücretli bilette yalnız vergiler iade edilir', () => {
+  assert.equal(iadeBedeli({ ...kampanyali, ucret: 0 }, kalkistanOnce(168 * SAAT)), 200);
+});
+
+test('kademeler uzun süreden kısaya sıralıdır', () => {
+  const esikler = KAMPANYALI_IADE_KADEMELERI.map((k) => k.enAzKalanSaat);
+  assert.deepEqual(esikler, [...esikler].sort((a, b) => b - a));
+});
+
+test('kalan süre arttıkça iade azalmaz', () => {
+  let onceki = 0;
+  for (let saat = -24; saat <= 240; saat++) {
+    const iade = iadeBedeli(kampanyali, kalkistanOnce(saat * SAAT));
+    assert.ok(iade >= onceki, `${saat} saat: ${iade} < ${onceki}`);
+    onceki = iade;
+  }
+});
+
+test('iade vergiden az, ödenen toplamdan çok olamaz', () => {
+  for (const saat of [-24, 0, 71, 72, 167, 168, 240]) {
+    for (const ucret of [0, 0.01, 0.29, 999.99, 1000]) {
+      const iade = iadeBedeli({ ...kampanyali, ucret }, kalkistanOnce(saat * SAAT));
+      assert.ok(iade >= 200 && iade <= ucret + 200, `${saat} saat, ${ucret} TL: ${iade}`);
+    }
+  }
 });
