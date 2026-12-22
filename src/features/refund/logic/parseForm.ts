@@ -1,18 +1,22 @@
-import { calculateTotal } from '../../../shared/core/amount.ts';
+import { includedTax, subtract } from '../../../shared/core/amount.ts';
 import type { DepartureLocation, RefundPreviewRequest } from '../refund.contract.ts';
 import type { Locale } from '../../../shared/core/locale.ts';
-import { resolveTimeZone } from './departureLocations.ts';
+import { timeZoneOf } from './departureLocations.ts';
 import type { FieldErrorKey } from './errorKeys.ts';
 import { roundUp } from '../../../shared/extensions/amount.ts';
 
 export type FormValues = {
   fareType: RefundPreviewRequest['fareType'];
-  fare: string;
+  /** Vergiler dahil fiyat; API'ye giden vergisiz ücret bundan ayrılır. */
+  price: string;
   taxMode: 'amount' | 'percent';
   tax: string;
   currency: string;
   departureLocation: string;
-  departureLocal: string;
+  /** "2027-03-10" */
+  departureDate: string;
+  /** "10:00" */
+  departureTime: string;
 };
 export type FormErrors = Partial<Record<keyof FormValues, FieldErrorKey>>;
 
@@ -36,33 +40,39 @@ function parseRate(text: string, locale: Locale): number | null {
 }
 
 /**
- * Verginin tutarı; yüzde girildiyse ücretten hesaplanır. Girdi eksik veya hatalıysa null.
+ * Fiyatın içindeki vergi; yüzde girildiyse fiyattan ayrılır: 1200 içindeki %20 vergi 200'dür, 240 değil. Girdi eksik veya hatalıysa null.
  * Tahsil edilen vergi kuruşludur, bu yüzden yukarı yuvarlanır; ekrandaki ücret ve vergi satırları da böylece toplamı tutar.
  */
-export function taxAmount({ fare, taxMode, tax, currency }: Pick<FormValues, 'fare' | 'taxMode' | 'tax' | 'currency'>, locale: Locale): number | null {
-  const taxBase = taxMode === 'amount' ? parseAmount(tax, locale) : parseAmount(fare, locale);
-  const rate = taxMode === 'amount' ? 100 : parseRate(tax, locale);
-  return taxBase === null || rate === null ? null : roundUp(calculateTotal(taxBase, rate, 0), currency);
+export function taxAmount({ price, taxMode, tax, currency }: Pick<FormValues, 'price' | 'taxMode' | 'tax' | 'currency'>, locale: Locale): number | null {
+  if (taxMode === 'amount') {
+    const amount = parseAmount(tax, locale);
+    return amount === null ? null : roundUp(amount, currency);
+  }
+  const total = parseAmount(price, locale);
+  const rate = parseRate(tax, locale);
+  return total === null || rate === null ? null : roundUp(includedTax(total, rate), currency);
 }
 
 export function parseForm(form: FormValues, locations: readonly DepartureLocation[], locale: Locale): { request: RefundPreviewRequest } | { errors: FormErrors } {
-  const fare = parseAmount(form.fare, locale);
+  const price = parseAmount(form.price, locale);
   const tax = taxAmount(form, locale);
   const parsedTaxInput = form.taxMode === 'percent' ? parseRate(form.tax, locale) : tax;
   const errors: FormErrors = {
-    ...(fare === null && { fare: 'amount' as const }),
+    ...(price === null && { price: 'amount' as const }),
     ...(parsedTaxInput === null && { tax: form.taxMode }),
-    ...(!form.departureLocal && { departureLocal: 'departureMissing' as const }),
+    ...(price !== null && tax !== null && tax > price && { tax: 'taxAbovePrice' as const }),
+    ...(!form.departureDate && { departureDate: 'dateMissing' as const }),
+    ...(!form.departureTime && { departureTime: 'timeMissing' as const }),
   };
-  if (fare === null || tax === null || !form.departureLocal) return { errors };
+  if (price === null || tax === null || Object.keys(errors).length > 0) return { errors };
   return {
     request: {
       fareType: form.fareType,
-      fare,
+      fare: subtract(price, tax),
       tax,
       currency: form.currency,
-      departureLocal: form.departureLocal,
-      departureTimeZone: resolveTimeZone(form.departureLocation, locations),
+      departureLocal: `${form.departureDate}T${form.departureTime}`,
+      departureTimeZone: timeZoneOf(form.departureLocation, locations),
     },
   };
 }

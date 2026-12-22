@@ -4,7 +4,7 @@ const LOCAL_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 const DAY_MS = 24 * 36e5;
 
 /** Verilen anın o saat dilimindeki yazımı: "2027-03-10T02:30:00" */
-function formatLocal(instant: number, timeZone: string): string {
+export function formatLocal(instant: number, timeZone: string): string {
   return new Date(instant).toLocaleString('sv-SE', { timeZone }).replace(' ', 'T');
 }
 

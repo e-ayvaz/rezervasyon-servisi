@@ -30,7 +30,6 @@ export type DepartureLocation = {
   id: string;
   /** IANA saat dilimi */
   timeZone: string;
-  region: 'domestic' | 'international';
   names: Record<Locale, string>;
   /** Bu kalkış için önerilen vergi yüzdesi; öneri yoksa null. */
   defaultTaxPercent: number | null;
@@ -39,11 +38,7 @@ export type DepartureLocation = {
 /** Formun bütün seçenekleri ve başlangıç değerleri; ekranda sabit iş verisi tutulmaz. */
 export type RefundOptions = {
   fareTypes: RefundPreviewRequest['fareType'][];
-  /** ISO 4217 kodları, sık kullanılanlar önce */
-  currencies: string[];
   departureLocations: DepartureLocation[];
-  /** Listede olmayan kalkış yerleri için */
-  timeZones: string[];
   defaults: { fareType: RefundPreviewRequest['fareType']; currency: string; departureLocation: string };
 };
 

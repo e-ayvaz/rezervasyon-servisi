@@ -2,12 +2,10 @@ import type { RefundOptions, RefundPreview } from '../../src/features/refund/ref
 
 export const options: RefundOptions = {
   fareTypes: ['promotional', 'full'],
-  currencies: ['TRY', 'EUR'],
   departureLocations: [
-    { id: 'Istanbul', timeZone: 'Europe/Istanbul', region: 'domestic', names: { en: 'Istanbul', tr: 'İstanbul' }, defaultTaxPercent: 20 },
-    { id: 'London', timeZone: 'Europe/London', region: 'international', names: { en: 'London', tr: 'Londra' }, defaultTaxPercent: null },
+    { id: 'Istanbul', timeZone: 'Europe/Istanbul', names: { en: 'Istanbul', tr: 'İstanbul' }, defaultTaxPercent: 20 },
+    { id: 'London', timeZone: 'Europe/London', names: { en: 'London', tr: 'Londra' }, defaultTaxPercent: null },
   ],
-  timeZones: ['Asia/Tokyo'],
   defaults: { fareType: 'promotional', currency: 'TRY', departureLocation: 'Istanbul' },
 };
 

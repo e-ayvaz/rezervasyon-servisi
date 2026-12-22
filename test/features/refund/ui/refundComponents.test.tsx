@@ -10,7 +10,7 @@ import { departed, fullFare, onlyTaxes, options, promotional } from '../../../su
 
 const timeZone = 'Europe/Istanbul';
 const formProps = {
-  form: { fareType: 'promotional', fare: '1000', taxMode: 'percent', tax: '20', currency: 'TRY', departureLocation: 'Istanbul', departureLocal: '2027-03-10T10:00' },
+  form: { fareType: 'promotional', price: '1200', taxMode: 'percent', tax: '20', currency: 'TRY', departureLocation: 'Istanbul', departureDate: '2027-03-10', departureTime: '10:00' },
   errors: {}, generalError: null, rejectedCount: 0, isPending: false, updateField: () => {}, calculate: async () => {}, locale: 'en', options,
 } as const;
 
@@ -25,7 +25,7 @@ const withoutLamps = (container: HTMLElement) => {
 const components = {
   PageCrash: <PageCrash />,
   'RefundForm, dolu': <RefundForm {...formProps} />,
-  'RefundForm, hatalı': <RefundForm {...formProps} errors={{ fare: 'amount', departureLocal: 'departureMissing' }} generalError="connection" />,
+  'RefundForm, hatalı': <RefundForm {...formProps} errors={{ price: 'amount', departureTime: 'timeMissing' }} generalError="connection" />,
   'RefundResult, boş': <RefundResult result={null} locale="en" />,
   'RefundResult, kampanyalı': <RefundResult result={{ preview: promotional, timeZone }} locale="en" />,
   'RefundResult, tam ücretli': <RefundResult result={{ preview: fullFare, timeZone }} locale="en" />,
@@ -48,7 +48,7 @@ test('Runway: sonuç yokken bütün ışıklar sönük, geçilen ışıklar da s
 
 test('RefundForm: ilk hatalı alana odaklanır, beklerken düğme kapanır', () => {
   const { rerender } = render(<RefundForm {...formProps} />);
-  rerender(<RefundForm {...formProps} errors={{ departureLocal: 'departureMissing' }} rejectedCount={1} />);
+  rerender(<RefundForm {...formProps} errors={{ departureTime: 'timeMissing' }} rejectedCount={1} />);
   expect(document.activeElement).toBe(screen.getByLabelText('Departure time'));
   rerender(<RefundForm {...formProps} isPending />);
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Calculating' }).disabled).toBe(true);
@@ -56,8 +56,8 @@ test('RefundForm: ilk hatalı alana odaklanır, beklerken düğme kapanır', () 
 
 // Metinler elle yazıldı.
 const results: [name: string, preview: RefundPreview, texts: string[]][] = [
-  ['kampanyalı', promotional, ['TRY 700.00', '50% of the fare', 'TRY 500.00', 'TRY 200.00', '7 March 2027 at 10:00', '5 days to departure.']],
-  ['yalnız vergiler', onlyTaxes, ['0% of the fare', 'Less than 72 hours to departure, so only taxes are refunded.']],
+  ['kampanyalı', promotional, ['TRY 700.00', '50% of the fare before taxes', 'TRY 500.00', 'TRY 200.00', '7 March 2027 at 10:00', '5 days to departure.']],
+  ['yalnız vergiler', onlyTaxes, ['0% of the fare before taxes', 'Less than 72 hours to departure, so only taxes are refunded.']],
   ['kalkıştan sonra', departed, ['The departure time has passed. Only taxes are refunded.']],
   ['tam ücretli', fullFare, ['TRY 1,200.00', 'Full fare tickets are refunded in full, including taxes.', 'Not time limited']],
 ];

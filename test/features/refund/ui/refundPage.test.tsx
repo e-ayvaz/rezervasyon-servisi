@@ -18,8 +18,9 @@ beforeEach(() => {
 
 const openPage = () => render(<LocaleProvider><RefundPage /></LocaleProvider>);
 async function fillForm() {
-  fireEvent.change(await screen.findByLabelText('Ticket fare'), { target: { value: '1,000' } });
-  fireEvent.change(screen.getByLabelText('Departure time'), { target: { value: '2027-03-10T10:00' } });
+  fireEvent.change(await screen.findByLabelText('Price including taxes'), { target: { value: '1,200' } });
+  fireEvent.change(screen.getByLabelText('Departure date'), { target: { value: '2027-03-10' } });
+  fireEvent.change(screen.getByLabelText('Departure time'), { target: { value: '10:00' } });
 }
 const calculate = () => userEvent.click(screen.getByRole('button', { name: 'Calculate refund' }));
 const valueOf = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value;
@@ -31,14 +32,16 @@ test('seçenekler alınamazsa hata gösterir, yeniden deneyince form açılır',
   expect(screen.getByRole('status').textContent).toBe('Loading the form');
   expect((await screen.findByRole('alert')).textContent).toContain('could not be reached');
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByLabelText('Ticket fare')).toBeTruthy();
+  expect(await screen.findByLabelText('Price including taxes')).toBeTruthy();
 });
 
-test('form API\'nin verdiği başlangıç değerleriyle açılır; yurt dışı kalkışta vergi boşalır', async () => {
+test('form API\'nin verdiği başlangıç değerleriyle açılır; vergi önerisi olmayan yerde vergi boşalır', async () => {
   api.mockImplementation(success(options));
   openPage();
-  await screen.findByLabelText('Ticket fare');
-  expect(['Currency', 'Departure from', 'Taxes', 'Tax entry'].map(valueOf)).toEqual(['TRY', 'Istanbul', '20', 'percent']);
+  await screen.findByLabelText('Price including taxes');
+  expect(['Departure from', 'Taxes', 'Tax entry'].map(valueOf)).toEqual(['Istanbul', '20', 'percent']);
+  const now = Date.parse(`${valueOf('Departure date')}T${valueOf('Departure time')}+03:00`);
+  expect(Math.abs(Date.now() - now)).toBeLessThan(120_000);
   await userEvent.selectOptions(screen.getByLabelText('Departure from'), 'London');
   expect(['Taxes', 'Tax entry'].map(valueOf)).toEqual(['', 'amount']);
 });
@@ -59,10 +62,11 @@ test('hesaplar: isteği tutar olarak gönderir, form değişince eski sonucu sil
 test('boş form gönderilmez; ilk hatalı alana odaklanır', async () => {
   api.mockImplementation(success(options));
   openPage();
-  await screen.findByLabelText('Ticket fare');
+  await screen.findByLabelText('Price including taxes');
+  fireEvent.change(screen.getByLabelText('Departure time'), { target: { value: '' } });
   await calculate();
-  expect(document.activeElement).toBe(screen.getByLabelText('Ticket fare'));
-  expect(screen.getByText('Choose the departure date and time.')).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByLabelText('Price including taxes'));
+  expect(screen.getByText('Choose the departure time.')).toBeTruthy();
   expect(api).toHaveBeenCalledTimes(1);
 });
 
@@ -80,11 +84,11 @@ test('dil değişince metin ve tutar yazımı değişir, sonuç kalır', async (
   api.mockImplementationOnce(success(options)).mockImplementationOnce(success(promotional));
   openPage();
   await fillForm();
-  fireEvent.change(screen.getByLabelText('Ticket fare'), { target: { value: '1,000.5' } });
+  fireEvent.change(screen.getByLabelText('Price including taxes'), { target: { value: '1,200.5' } });
   await calculate();
   await screen.findByText(/700\.00/);
   await userEvent.click(screen.getByRole('button', { name: 'Türkçe' }));
-  expect(valueOf('Bilet ücreti')).toMatch(/^1\.?000,5$/);
+  expect(valueOf('Vergi dahil fiyat')).toMatch(/^1\.?200,5$/);
   expect(total()?.textContent).toContain('700,00');
   expect(document.title).not.toBe('Ticket refund calculator');
 });

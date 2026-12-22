@@ -28,7 +28,7 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 
 | Karar | Neden |
 |---|---|
-| Ekranda sabit iş verisi yok: bilet türleri, para birimleri, kalkış yerleri, saat dilimleri, önerilen vergi oranı ve başlangıç değerleri `GET /v1/refund-options` ucundan gelir | Oran veya liste değişince ekran yeniden yayınlanmaz; hesaplama ucu aynı listelerle doğrular. Veri şimdilik `refundOptions.ts` dosyasında; veritabanı bağlanınca yalnız orası değişir. Ekran etiketleri çeviri olduğu için ekranda kalır |
+| Ekranda sabit iş verisi yok: bilet türleri, para birimi, kalkış yerleri ve saat dilimleri, önerilen vergi oranı ve başlangıç değerleri `GET /v1/refund-options` ucundan gelir | Oran veya liste değişince ekran yeniden yayınlanmaz; Veri şimdilik `refundOptions.ts` dosyasında; veritabanı bağlanınca yalnız orası değişir. Ekran etiketleri çeviri olduğu için ekranda kalır |
 | Hesaplama yalnız önizleme: `POST /v1/refund-preview` | Bilet kaynağı ve ödeme sistemi tanımlı değil. İade kaydı oluşturmak yetki, çift iade koruması ve veritabanı ister |
 | Saat yalnız sunucudan gelir; istekteki fazla alan reddedilir | İstemci saati veya toplamı gönderip kademeyi değiştirememeli |
 | Tutar en fazla 10¹² olabilir; kalkış saati ve saat dilimi tam ücretli bilette de denetlenir | Dev tutar toplamı sonsuza taşırıp `null` döndürüyordu; tutarı etkilemese de bozuk tarih kabul edilmemeli |
@@ -36,6 +36,8 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | Hata kodları servise özel değildir (`INPUT_INVALID`); ekranın istek kodu ortaktır ve bütün HTTP metotlarını destekler (`apiClient.ts`) | Yeni bir servis güvenliği, hata yönetimini ve istek kodunu hazır alır; kendi kuralını ve ucunu yazıp `buildApp.ts`'e bir satır ekler |
 | Yanıt cache'lenmez (`no-store`) | Tutar zamana bağlı; eski yanıt yanlış kademe gösterebilir |
 | Yanıtta kırılım ve son geçerli an var | Yolcuya tutarın nedeni ve ne zaman düşeceği söylenebilir |
+| Ekranda yalnız yurt içi kalkış, Türkiye saati ve TL var | Görev yurt dışı kalkışı veya başka para birimini istemiyor; seçenekler ekranı karıştırıyordu. API her IANA saat dilimini ve para birimini kabul etmeye devam eder; yeni bir yer `refundOptions.ts` dosyasına bir satırla eklenir, saat metni de o zaman güncellenir |
+| Kalkış tarihi ve saati, formun açıldığı anla dolu gelir | Kullanıcı boş alanla başlamaz. Değiştirilmeden hesaplanırsa kalkış geçmiş sayılır ve sonuç bunu yazar |
 | UTC farkı kullanıcıya sorulmaz; kalkış yeri ve tarihten bulunup gösterilir | Bilette yerel saat yazar. Fark yaz saatiyle değişir (Londra kışın UTC+0, yazın UTC+1); elle seçtirmek yanlış kademeye yol açabilir |
 | Tutar, tarih ve süre yazımı `src/shared/extensions` altındadır; React'e ve iadeye bağlı değildir | Her özellik aynı yazımı kullanır, ekran olmadan test edilir |
 | Form alanları `src/shared/ui` altında parametreyle çalışan ortak bileşenlerdir (`TextField`, `SelectField`, `RadioGroup`); iadeye özel metin ve seçenekler `features/refund/ui`'da kalır | Yeni bir ekran aynı alanları hazır kullanır. Atomic Design'ın bütün katmanları kurulmadı, tek ekran için fazla |
@@ -43,11 +45,12 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | Bileşen testleri için Vitest ve Testing Library; kural ve API testleri `node:test` ile kalır | Node, TSX dosyasını çalıştıramaz. `npm test` yine kurulum istemez |
 | Form değişince veya son geçerli an geçince sonuç silinir | Ekrandaki tutar her zaman ekrandaki bilete ait ve güncel olmalı |
 | Hatalı formda ilk hatalı alana odaklanılır; ekran çökerse yenileme düğmeli bir mesaj çıkar | Ekran okuyucu hatayı okumalı, sayfa boş kalmamalı |
+| Ekranda vergi dahil fiyat girilir; vergi bu fiyatın içinden ayrılır. Kural ve API ücret ile vergiyi ayrı almaya devam eder | Yolcu ödediği toplamı bilir. 1.200 içindeki %20 vergi 200'dür (1.200 ÷ 1,20 = 1.000), 240 değil. Hazır test 1.000 ücret + 200 vergi için 1.200 beklediğinden kodda ücret vergisizdir; bu değişmedi |
 | Vergi ekranda tutar veya yüzde olarak girilir; hesaba ve API'ye her zaman tutar gider | KDV yüzdeli, havalimanı yolcu servis ücreti ise yolcu başına sabittir. İadede verginin yeniden hesaplanması değil, tahsil edilen tutar esastır |
-| Türkiye'den kalkışta vergi varsayılan olarak %20 gelir ve değiştirilebilir; yurt dışından kalkışta boş gelir | %20, yurt içi uçuşun genel KDV oranıdır (2007/13033 sayılı Karar; yolcu taşımacılığı indirimli listelerde yok). Oran sunucuda yalnız `refundOptions.ts` içindedir, iade hesabı bilmez |
+| Vergi varsayılan olarak %20 gelir ve değiştirilebilir | %20, yurt içi uçuşun genel KDV oranıdır (2007/13033 sayılı Karar; yolcu taşımacılığı indirimli listelerde yok). Oran sunucuda yalnız `refundOptions.ts` içindedir, iade hesabı bilmez |
 | Tutar ile yüzde arasında geçince yazılı değer silinir; %100 üstü reddedilir | Yazılı 200 TL fark edilmeden %200'e dönüşmemeli |
 | Ekranda tutarlar kuruşa yukarı yuvarlanır: 930,682 → 930,69. API tam tutarı döndürür | Yolcu kuruştan küçük bir tutar görmemeli, yuvarlama da onun aleyhine olmamalı. Basamak sayısı para biriminden gelir (JPY 0, KWD 3) |
-| Ekranda girilen vergi, isteğe konmadan önce kuruşa yukarı yuvarlanır | Tahsil edilen vergi kuruşludur. Yoksa 500,005 ücret iadesi ve 200,002 vergi ekranda 500,01 + 200,01, toplamı ise 700,01 görünürdü |
+| Ekranda girilen vergi, isteğe konmadan önce kuruşa yukarı yuvarlanır | Tahsil edilen vergi kuruşludur. Yoksa ekrandaki ücret ve vergi satırlarının toplamı, iade tutarından 1 kuruş farklı görünebilirdi. Vergisiz ücret, fiyattan bu vergi çıkarılarak bulunur; ikisinin toplamı hep girilen fiyattır |
 
 ### Güvenlik
 
@@ -70,7 +73,7 @@ Sonuç, kalkışa giden bir pist olarak çizildi. Gerçek pistlerde orta hat ı�
 
 | Karar | Neden |
 |---|---|
-| Ekran İngilizce açılır, Türkçe seçilebilir; seçim tarayıcıda saklanır | Yurt dışı kalkışlar da destekleniyor |
+| Ekran İngilizce açılır, Türkçe seçilebilir; seçim tarayıcıda saklanır | Türkçe bilmeyen yolcu ve çalışan da kullanabilir |
 | Metinler tek dosyada (`messages.ts`); eksik çeviri tip hatası verir | İki dil için ayrı bir çeviri kütüphanesine gerek yok |
 | Tutar, seçili dilin yazımıyla okunur; uymayan yazım reddedilir ve okunan tutar alanın altında gösterilir | "1.250" Türkçede 1250, İngilizcede 1,25'tir. Yanlış anlaşılan tutar hesaplamadan önce görülmeli |
 | Dil değişince yazılmış tutarın değeri korunur, yazımı çevrilir | Aynı metin başka bir tutara dönüşmemeli |
