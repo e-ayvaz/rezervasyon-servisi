@@ -4,6 +4,7 @@
 - `npm run test:ui`: arayüz bileşenleri, 38 test (17'si snapshot). Önce `npm ci`. Bileşen bilerek değiştiyse `npm run test:ui -- -u` snapshot'ı yeniler; fark commit'lenmeden önce okunur.
 - `npm run test:all`: hepsi, 233 test.
 - `npm run check`: tip kontrolü, lint, bütün testler ve build.
+- PR açılınca aynı kontroller GitHub Actions'ta çalışır; her test klasörünün sonucu ayrı görünür.
 
 ## Değiştirdiğim
 

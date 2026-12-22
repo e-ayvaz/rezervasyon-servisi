@@ -101,4 +101,5 @@ Sonuç, kalkışa giden bir pist olarak çizildi. Gerçek pistlerde orta hat ı�
 - `main`: teslim alınan orijinal hal. Paket git geçmişi olmadan geldiği için ilk commit budur.
 - `develop`: geliştirme. Feature branch'leri (`feature/...`) buradan açıldı ve buraya birleştirildi.
 - `develop` onaylanınca `main`'e birleştirilir.
+- `main` veya `develop`'a açılan her PR'da GitHub Actions çalışır (`.github/workflows/checks.yml`). Her test klasörü ayrı bir iştir ve kendiliğinden bulunur; iade kuralı ayrıca paket kurmadan üç saat diliminde denenir. Tip kontrolü, lint ve build de ayrı işlerdir. Kontroller desteklenen LTS sürümü Node 26 ile yapılır.
 - Hata düzeltmesi, yeni kural ve dokümanlar ayrı commit'lerdedir. Testler saat dilimi düzeltmesinden (`fix`) itibaren her commit'te geçer; önceki iki commit'te hazır gelen hata görünür.
