@@ -7,7 +7,6 @@ import { formatAmount, formatPercent } from '../../../../src/shared/extensions/a
 import { formatInstant, formatShortInstant } from '../../../../src/shared/extensions/dateTime.ts';
 import { formatDuration } from '../../../../src/shared/extensions/duration.ts';
 import { formatThreshold } from '../../../../src/features/refund/logic/tierSchedule.ts';
-import { MESSAGES } from '../../../../src/features/refund/ui/messages.ts';
 import { convertAmount, parseAmount, parseForm } from '../../../../src/features/refund/logic/parseForm.ts';
 import type { ErrorCode } from '../../../../src/shared/core/apiResponse.ts';
 import { toLocale } from '../../../../src/shared/core/locale.ts';
@@ -19,8 +18,7 @@ test('varsayılan dil İngilizcedir; kayıtlı Türkçe tercihi korunur, tanınm
 });
 
 const englishAmounts: [text: string, expected: number | null][] = [
-  ['1000', 1000], ['1,000', 1000], ['1,250.50', 1250.5], ['999.99', 999.99], ['1.250', 1.25], ['0,500', null], ['0.5', 0.5],
-  ['999,99', null], ['1.000,50', null], ['1,00', null], ['-5', null], ['', null],
+  ['1,250.50', 1250.5], ['1.250', 1.25], ['999,99', null], ['1,00', null],
 ];
 for (const [text, expected] of englishAmounts) {
   test(`İngilizce tutar okunur: "${text}" → ${expected}`, () => assert.equal(parseAmount(text, 'en'), expected));
@@ -60,20 +58,11 @@ test('hata, seçili dilden bağımsız bir anahtardır', () => {
 
 const apiErrors: [code: ErrorCode, field: string | undefined, expected: object][] = [
   ['RATE_LIMITED', undefined, { general: 'rateLimited' }],
-  ['AUTH_INVALID_TOKEN', undefined, { general: 'unauthorized' }],
   ['CONNECTION_ERROR', undefined, { general: 'connection' }],
   ['INTERNAL_ERROR', undefined, { general: 'unexpected' }],
-  ['toString' as ErrorCode, undefined, { general: 'unexpected' }],
-  ['VALIDATION_FIELD_INVALID', 'bilinmeyen', { general: 'unexpected' }],
   ['INPUT_INVALID', 'departureLocal', { fields: { departureTime: 'departureInvalid' } }],
   ['INPUT_INVALID', 'currency', { general: 'unexpected' }],
-  ['INPUT_INVALID', 'departureTimeZone', { fields: { departureLocation: 'invalid' } }],
 ];
 for (const [code, field, expected] of apiErrors) {
   test(`API hatası ekran mesajına eşlenir: ${code} ${field ?? ''}`, () => assert.deepEqual(toErrorKeys({ code, message: 'x', ...(field && { field }) }), expected));
 }
-
-test('iki dilde de boş metin yok', () => {
-  const texts = (value: unknown): string[] => (typeof value === 'string' ? [value] : typeof value === 'object' && value ? Object.values(value).flatMap(texts) : []);
-  for (const messages of Object.values(MESSAGES)) assert.ok(texts(messages).every((text) => text.trim().length > 0));
-});

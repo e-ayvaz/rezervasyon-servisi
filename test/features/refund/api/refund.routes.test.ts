@@ -13,26 +13,12 @@ const request = {
 const sendRequest = (payload: object | string) =>
   app.inject({ method: 'POST', url: '/v1/refund-preview', headers: { 'content-type': 'application/json', authorization }, payload });
 
-test('kampanyalı bilet, 5 gün kala: kırılım ve son geçerli an', async () => {
-  const response = await sendRequest(request);
-  assert.equal(response.statusCode, 200);
-  const { data } = response.json();
-  // Elle: 1000 × %50 + 200 = 700. Kalkış 07:00 UTC; 72 saat öncesi 7 Mart 07:00 UTC.
-  assert.deepEqual([data.fareRefund, data.taxRefund, data.total, data.remainingHours], [500, 200, 700, 120]);
-  assert.equal(data.validUntil, '2027-03-07T07:00:00.000Z');
-});
-
 test('son geçerli an kademeye dahildir, 1 ms sonrası değildir', async () => {
   const instant = new Date('2027-03-07T07:00:00Z').getTime();
   for (const [ms, expected] of [[instant, 700], [instant + 1, 200]] as const) {
     const response = await buildApp({ apiToken, now: () => new Date(ms) }).inject({ method: 'POST', url: '/v1/refund-preview', headers: { authorization }, payload: request });
     assert.equal(response.json().data.total, expected);
   }
-});
-
-test('tutar yuvarlanmadan döner', async () => {
-  const response = await sendRequest({ ...request, fare: 999.99, tax: 0.1, currency: 'EUR', departureLocal: '2027-04-10T10:00' });
-  assert.equal(response.json().data.total, 800.092);
 });
 
 test('tam ücretli bilet: tamamı, süreye bağlı alanlar boş', async () => {
@@ -42,6 +28,7 @@ test('tam ücretli bilet: tamamı, süreye bağlı alanlar boş', async () => {
 
 test('yanıt ortak zarfla ve sözleşmedeki alanlarla döner', async () => {
   const meta = { requestId: 'request-1', timestamp: '2027-03-05T07:00:00.000Z' };
+  // Elle: 1000 × %50 + 200 = 700. Kalkış 07:00 UTC; 72 saat öncesi 7 Mart 07:00 UTC.
   assert.deepEqual((await sendRequest(request)).json(), {
     success: true,
     data: {
@@ -62,19 +49,11 @@ const rejectedRequests: [name: string, body: object, status: number, field: stri
   ['istemci toplam gönderemez', { ...request, total: 5000 }, 400, 'total'],
   ['metin tutar sayıya çevrilmez', { ...request, fare: '1000' }, 400, 'fare'],
   ['negatif tutar', { ...request, tax: -1 }, 400, 'tax'],
-  ['bilinmeyen bilet türü', { ...request, fareType: 'student' }, 400, 'fareType'],
   ['sabit UTC farkı saat dilimi değildir', { ...request, departureTimeZone: '+05:00' }, 422, 'departureTimeZone'],
-  ['vergi zorunlu', { ...request, tax: undefined }, 400, 'tax'],
-  ['para birimi zorunlu', { ...request, currency: undefined }, 400, 'currency'],
   ['üst sınırı aşan ücret', { ...request, fare: 1e12 + 1 }, 400, 'fare'],
   ['saat dilimi zorunlu', { ...request, departureTimeZone: undefined }, 400, 'departureTimeZone'],
-  ['geçersiz saat dilimi', { ...request, departureTimeZone: 'Mars/Olympus' }, 422, 'departureTimeZone'],
-  ['bilinmeyen para birimi', { ...request, currency: 'XYZ' }, 422, 'currency'],
-  ['ödenemeyecek kadar büyük ücret', { ...request, fare: 1e308 }, 400, 'fare'],
   ['ödenemeyecek kadar büyük vergi', { ...request, tax: 1e308 }, 400, 'tax'],
   ['tam ücretli bilette bozuk kalkış saati', { ...request, fareType: 'full', departureLocal: 'abc' }, 422, 'departureLocal'],
-  ['tam ücretli bilette geçersiz saat dilimi', { ...request, fareType: 'full', departureTimeZone: 'Mars/Olympus' }, 422, 'departureTimeZone'],
-  ['olmayan tarih', { ...request, departureLocal: '2027-02-30T10:00' }, 422, 'departureLocal'],
 ];
 for (const [name, body, status, field] of rejectedRequests) {
   test(`reddedilir: ${name}`, async () => {

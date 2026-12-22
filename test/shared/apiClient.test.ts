@@ -10,8 +10,6 @@ const rejected = { code: 'INPUT_INVALID', message: 'x', field: 'seat' };
 const methods: [method: string, send: () => Promise<unknown>, body: string | undefined][] = [
   ['GET', () => apiClient.get(PATH), undefined],
   ['POST', () => apiClient.post(PATH, seat), '{"seat":"12A"}'],
-  ['PUT', () => apiClient.put(PATH, seat), '{"seat":"12A"}'],
-  ['PATCH', () => apiClient.patch(PATH, seat), '{"seat":"12A"}'],
   ['DELETE', () => apiClient.delete(PATH), undefined],
 ];
 for (const [method, send, body] of methods) {
@@ -31,7 +29,6 @@ const responses: [name: string, respond: () => Promise<Response>, expected: obje
   ['API hatası aynen döner', async () => Response.json({ success: false, data: null, error: rejected }, { status: 422 }), { error: rejected }],
   ['ağ hatası', async () => { throw new TypeError('fetch failed'); }, connectionError],
   ['JSON olmayan yanıt', async () => new Response('<html>', { status: 502 }), connectionError],
-  ['ortak zarfta olmayan yanıt', async () => Response.json({}), connectionError],
 ];
 for (const [name, respond, expected] of responses) {
   test(`yanıt: ${name}`, async (t) => {

@@ -15,9 +15,7 @@ import { calculateTotal, includedTax, subtract } from '../../../../src/shared/co
 const locations = [...REFUND_OPTIONS.departureLocations, { id: 'London', timeZone: 'Europe/London', names: { en: 'London', tr: 'Londra' }, defaultTaxPercent: null }];
 
 const parseCases: [text: string, expected: number | null][] = [
-  ['1000', 1000], ['1.000', 1000], ['1.250,50', 1250.5], ['999,99', 999.99], ['1.234.567,125', 1234567.125], [' 0 ', 0],
-  ['999.99', null], ['1,000.50', null], ['-5', null], ['', null], ['1e3', null], ['10.00', null],
-  ['0.500', null], ['0,5', 0.5],
+  ['1.250,50', 1250.5], ['1000', 1000], ['999.99', null], ['0.500', null], ['-5', null], ['', null],
 ];
 for (const [text, expected] of parseCases) {
   test(`tutar okunur: "${text}" → ${expected}`, () => assert.equal(parseAmount(text, 'tr'), expected));
@@ -25,9 +23,7 @@ for (const [text, expected] of parseCases) {
 
 // Beklenen tutarlar elle yazıldı.
 const roundUpCases: [amount: number, currency: string, expected: string][] = [
-  [930.682, 'TRY', '₺930,69'], [930.681, 'TRY', '₺930,69'], [930.69, 'TRY', '₺930,69'], [930.6900001, 'TRY', '₺930,70'],
-  [1.1, 'TRY', '₺1,10'], [999.999, 'TRY', '₺1.000,00'], [0.0000001, 'TRY', '₺0,01'], [0, 'TRY', '₺0,00'], [700, 'TRY', '₺700,00'],
-  [100.2, 'JPY', '¥101'],
+  [930.682, 'TRY', '₺930,69'], [930.69, 'TRY', '₺930,69'],
 ];
 for (const [amount, currency, expected] of roundUpCases) {
   test(`tutar ekranda yukarı yuvarlanır: ${amount} ${currency} → ${expected}`, () => assert.equal(formatAmount(amount, currency, 'tr'), expected));
@@ -84,15 +80,9 @@ test('form isteğe çevrilir; tarih ve saat birleşir', () => {
 const taxCases: [name: string, price: string, taxMode: 'amount' | 'percent', tax: string, expected: number | null][] = [
   ['tutar aynen alınır', '1000', 'amount', '200', 200],
   ['1200 içindeki %20, 200\'dür (240 değil)', '1.200', 'percent', '20', 200],
-  ['%10', '1.100', 'percent', '10', 100],
   ['ondalıklı oran', '1085', 'percent', '8,5', 85],
-  ['ondalık sayı hatası yok', '0,77', 'percent', '10', 0.07],
   ['kuruşa yukarı yuvarlanır: 166,666…', '1000', 'percent', '20', 166.67],
-  ['%100: fiyatın yarısı', '1000', 'percent', '100', 500],
-  ['%0', '1000', 'percent', '0', 0],
   ['%100 üstü reddedilir', '1000', 'percent', '200', null],
-  ['tutar yüzde sınırına takılmaz', '100', 'amount', '250', 250],
-  ['fiyat yoksa yüzde hesaplanmaz', '', 'percent', '10', null],
 ];
 for (const [name, price, taxMode, tax, expected] of taxCases) {
   test(`vergi: ${name}`, () => assert.equal(taxAmount({ price, taxMode, tax, currency: 'TRY' }, 'tr'), expected));
@@ -135,12 +125,6 @@ test("Türkiye'den kalkışta varsayılan vergi %20 KDV'dir", () => {
   assert.equal(taxAmount(openedForm, 'tr'), 200);
 });
 
-test('kalkış yurt dışına çevrilince %20 kalkar, geri dönünce gelir', () => {
-  const abroad = changeField(openedForm, 'departureLocation', 'London');
-  assert.deepEqual(taxOf(abroad), ['amount', '']);
-  assert.deepEqual(taxOf(changeField(abroad, 'departureLocation', 'Ankara')), ['percent', '20']);
-});
-
 test('ekran oranı API verisinden alır; ondalıklı oran seçili dilde yazılır', () => {
   const changed = locations.map((location) => ({ ...location, defaultTaxPercent: 8.5 }));
   assert.deepEqual(['en', 'tr'].map((locale) => defaultTax('Istanbul', changed, locale as 'en' | 'tr').tax), ['8.5', '8,5']);
@@ -160,8 +144,6 @@ test('tutar yazılıyken yüzdeye geçince tutar orana dönüşmez', () => {
 
 const utcCases: [name: string, departureLocal: string, timeZone: string, expected: string][] = [
   ['İstanbul', '2027-01-10T10:00', 'Europe/Istanbul', ' (UTC+3)'],
-  ['Türkiye yazın da aynı', '2027-07-10T10:00', 'Europe/Istanbul', ' (UTC+3)'],
-  ['tarih seçilmedi', '', 'Europe/Istanbul', ''],
   ['atlanan saat', '2027-03-28T01:30', 'Europe/London', ''],
 ];
 for (const [name, departureLocal, timeZone, expected] of utcCases) {

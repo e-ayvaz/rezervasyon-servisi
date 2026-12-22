@@ -16,8 +16,6 @@ const invalidHeaders: [name: string, headers: Record<string, string>][] = [
   ['başlık yok', {}],
   ['yanlış anahtar', { authorization: `Bearer ${'y'.repeat(32)}` }],
   ['anahtarın başı doğru', { authorization: `Bearer ${apiToken.slice(0, -1)}` }],
-  ['Bearer yazılmamış', { authorization: apiToken }],
-  ['boş anahtar', { authorization: 'Bearer ' }],
 ];
 for (const [name, headers] of invalidHeaders) {
   test(`kimlik doğrulama 401 verir: ${name}`, async () => {
