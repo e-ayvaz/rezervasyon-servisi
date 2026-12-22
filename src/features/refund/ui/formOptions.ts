@@ -1,35 +1,31 @@
 import type { SelectGroup, SelectOption } from '../../../shared/ui/Select.tsx';
 import type { Locale } from '../../../shared/core/locale.ts';
-import { DOMESTIC, INTERNATIONAL } from './departureLocations.ts';
-import type { DepartureLocation } from './departureLocations.ts';
+import type { DepartureLocation, RefundOptions } from '../refund.contract.ts';
 import { MESSAGES } from './messages.ts';
 import type { FormValues } from './parseForm.ts';
 
-const COMMON_CURRENCIES = ['TRY', 'EUR', 'USD', 'GBP'];
-const CURRENCIES = [...COMMON_CURRENCIES, ...Intl.supportedValuesOf('currency').filter((code) => !COMMON_CURRENCIES.includes(code))];
-const TIME_ZONES = Intl.supportedValuesOf('timeZone').map((zone) => ({ value: zone, label: zone }));
+export const fareTypeOptions = ({ fareTypes }: RefundOptions, locale: Locale): SelectOption<FormValues['fareType']>[] =>
+  fareTypes.map((fareType) => ({ value: fareType, label: MESSAGES[locale].fareTypes[fareType] }));
 
-export function fareTypeOptions(locale: Locale): SelectOption<FormValues['fareType']>[] {
-  const { promotional, full } = MESSAGES[locale].fareTypes;
-  return [{ value: 'promotional', label: promotional }, { value: 'full', label: full }];
-}
-
+/** Yalnız ekrandaki giriş biçimi; API'ye her zaman tutar gider. */
 export function taxModeOptions(locale: Locale): SelectOption<FormValues['taxMode']>[] {
   const { amount, percent } = MESSAGES[locale].taxModes;
   return [{ value: 'amount', label: amount }, { value: 'percent', label: percent }];
 }
 
-export function currencyOptions(locale: Locale): SelectOption[] {
-  const names = new Intl.DisplayNames(locale, { type: 'currency' });
-  return CURRENCIES.map((code) => ({ value: code, label: `${code} ${names.of(code)}` }));
+/** Sunucu, tarayıcının henüz adını bilmediği yeni bir para birimi gönderebilir; o zaman yalnız kodu yazılır. */
+export function currencyOptions({ currencies }: RefundOptions, locale: Locale): SelectOption[] {
+  const names = new Intl.DisplayNames(locale, { type: 'currency', fallback: 'none' });
+  return currencies.map((code) => ({ value: code, label: [code, names.of(code)].filter(Boolean).join(' ') }));
 }
 
-export function departureLocationOptions(locale: Locale): SelectGroup[] {
+export function departureLocationOptions({ departureLocations, timeZones }: RefundOptions, locale: Locale): SelectGroup[] {
   const messages = MESSAGES[locale];
-  const toOptions = (locations: readonly DepartureLocation[]) => locations.map(({ id, names }) => ({ value: id, label: names[locale] }));
+  const inRegion = (region: DepartureLocation['region']) =>
+    departureLocations.filter((location) => location.region === region).map(({ id, names }) => ({ value: id, label: names[locale] }));
   return [
-    { label: messages.domestic, options: toOptions(DOMESTIC) },
-    { label: messages.international, options: toOptions(INTERNATIONAL) },
-    { label: messages.otherTimeZones, options: TIME_ZONES },
+    { label: messages.domestic, options: inRegion('domestic') },
+    { label: messages.international, options: inRegion('international') },
+    { label: messages.otherTimeZones, options: timeZones.map((zone) => ({ value: zone, label: zone })) },
   ];
 }

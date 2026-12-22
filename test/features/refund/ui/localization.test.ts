@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { REFUND_OPTIONS } from '../../../../src/features/refund/api/refundOptions.ts';
 import { toErrorKeys } from '../../../../src/features/refund/ui/errorKeys.ts';
 import { departureTimeHint, fareHint, taxHint } from '../../../../src/features/refund/ui/fieldHints.ts';
 import { formatAmount, formatPercent } from '../../../../src/shared/extensions/amount.ts';
@@ -10,6 +11,8 @@ import { MESSAGES } from '../../../../src/features/refund/ui/messages.ts';
 import { convertAmount, parseAmount, parseForm } from '../../../../src/features/refund/ui/parseForm.ts';
 import type { ErrorCode } from '../../../../src/shared/core/apiResponse.ts';
 import { toLocale } from '../../../../src/shared/core/locale.ts';
+
+const locations = REFUND_OPTIONS.departureLocations;
 
 test('varsayılan dil İngilizcedir; kayıtlı Türkçe tercihi korunur, tanınmayan değer yok sayılır', () => {
   assert.deepEqual([null, 'tr', 'en', 'de', ''].map(toLocale), ['en', 'tr', 'en', 'en', 'en']);
@@ -36,8 +39,8 @@ test('tutarın nasıl okunduğu ipucunda görünür', () => {
   const form = { fareType: 'full', fare: '1.250', taxMode: 'percent', tax: '20', currency: 'EUR', departureLocation: 'Istanbul', departureLocal: '' } as const;
   assert.equal(fareHint(form, 'en'), '€1.25. Excluding taxes');
   assert.equal(fareHint(form, 'tr'), '€1.250,00. Vergiler hariç');
-  assert.equal(taxHint({ ...form, fare: '1,000' }, 'en'), 'Domestic VAT: €200.00. Airport charges not included.');
-  assert.equal(taxHint({ ...form, fare: '' }, 'en'), 'VAT on domestic flights in Türkiye: 20%');
+  assert.equal(taxHint({ ...form, fare: '1,000' }, locations, 'en'), 'Domestic VAT: €200.00. Airport charges not included.');
+  assert.equal(taxHint({ ...form, fare: '' }, locations, 'en'), 'VAT on domestic flights in Türkiye: 20%');
 });
 
 test('İngilizce yazım: tutar, yüzde, süre ve tarih', () => {
@@ -51,7 +54,7 @@ test('İngilizce yazım: tutar, yüzde, süre ve tarih', () => {
 });
 
 test('hata, seçili dilden bağımsız bir anahtardır', () => {
-  const parsed = parseForm({ fareType: 'full', fare: '999,99', taxMode: 'percent', tax: '200', currency: 'TRY', departureLocation: 'Istanbul', departureLocal: '' }, 'en');
+  const parsed = parseForm({ fareType: 'full', fare: '999,99', taxMode: 'percent', tax: '200', currency: 'TRY', departureLocation: 'Istanbul', departureLocal: '' }, locations, 'en');
   assert.deepEqual(parsed, { errors: { fare: 'amount', tax: 'percent', departureLocal: 'departureMissing' } });
 });
 

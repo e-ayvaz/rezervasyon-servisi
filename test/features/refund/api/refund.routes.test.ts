@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import type { RefundOptions } from '../../../../src/features/refund/refund.contract.ts';
 import { buildApp } from '../../../../src/server/buildApp.ts';
 
 const apiToken = 'test-token-'.padEnd(32, 'x');
@@ -86,4 +87,31 @@ test('beklenmeyen hatanın ayrıntısı istemciye sızmaz', async () => {
 
 test('iade yanıtı cache\'lenmez', async () => {
   assert.equal((await sendRequest(request)).headers['cache-control'], 'no-store');
+});
+
+const fetchOptions = async () => (await app.inject({ url: '/v1/refund-options', headers: { authorization } })).json().data as RefundOptions;
+
+test('form seçenekleri: başlangıç değerleri listelerde var, KDV yalnız yurt içinde önerilir', async () => {
+  const { fareTypes, currencies, departureLocations, defaults } = await fetchOptions();
+  assert.ok(fareTypes.includes(defaults.fareType) && currencies.includes(defaults.currency));
+  assert.ok(departureLocations.some(({ id }) => id === defaults.departureLocation));
+  assert.deepEqual(currencies.slice(0, 4), ['TRY', 'EUR', 'USD', 'GBP']);
+  for (const { region, defaultTaxPercent } of departureLocations) assert.equal(defaultTaxPercent, region === 'domestic' ? 20 : null);
+});
+
+test('sunulan her kalkış yerini, saat dilimini ve bilet türünü hesaplama ucu da kabul eder', async () => {
+  const { fareTypes, departureLocations, timeZones } = await fetchOptions();
+  const unlimited = buildApp({ apiToken, rateLimitPerMinute: 10_000 });
+  const bodies = [
+    ...[...departureLocations.map(({ timeZone }) => timeZone), ...timeZones].map((departureTimeZone) => ({ ...request, departureTimeZone })),
+    ...fareTypes.map((fareType) => ({ ...request, fareType })),
+  ];
+  for (const payload of bodies) {
+    const response = await unlimited.inject({ method: 'POST', url: '/v1/refund-preview', headers: { authorization }, payload });
+    assert.equal(response.statusCode, 200, JSON.stringify(payload));
+  }
+});
+
+test('form seçenekleri anahtarsız verilmez', async () => {
+  assert.equal((await app.inject({ url: '/v1/refund-options' })).statusCode, 401);
 });

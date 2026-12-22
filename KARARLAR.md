@@ -26,7 +26,8 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 
 | Karar | Neden |
 |---|---|
-| Yalnız önizleme: `POST /v1/refund-preview` | Bilet kaynağı ve ödeme sistemi tanımlı değil. İade kaydı oluşturmak yetki, çift iade koruması ve veritabanı ister |
+| Ekranda sabit iş verisi yok: bilet türleri, para birimleri, kalkış yerleri, saat dilimleri, önerilen vergi oranı ve başlangıç değerleri `GET /v1/refund-options` ucundan gelir | Oran veya liste değişince ekran yeniden yayınlanmaz; hesaplama ucu aynı listelerle doğrular. Veri şimdilik `refundOptions.ts` dosyasında; veritabanı bağlanınca yalnız orası değişir. Ekran etiketleri çeviri olduğu için ekranda kalır |
+| Hesaplama yalnız önizleme: `POST /v1/refund-preview` | Bilet kaynağı ve ödeme sistemi tanımlı değil. İade kaydı oluşturmak yetki, çift iade koruması ve veritabanı ister |
 | Saat yalnız sunucudan gelir; istekteki fazla alan reddedilir | İstemci saati veya toplamı gönderip kademeyi değiştirememeli |
 | Tutar en fazla 10¹² olabilir; kalkış saati ve saat dilimi tam ücretli bilette de denetlenir | Dev tutar toplamı sonsuza taşırıp `null` döndürüyordu; tutarı etkilemese de bozuk tarih kabul edilmemeli |
 | Metin tutar sayıya çevrilmez | Fastify varsayılanı `"1000"`i kabul eder; tutarda tahmin istemiyorum |
@@ -39,7 +40,7 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | Form değişince veya son geçerli an geçince sonuç silinir | Ekrandaki tutar her zaman ekrandaki bilete ait ve güncel olmalı |
 | Hatalı formda ilk hatalı alana odaklanılır; ekran çökerse yenileme düğmeli bir mesaj çıkar | Ekran okuyucu hatayı okumalı, sayfa boş kalmamalı |
 | Vergi ekranda tutar veya yüzde olarak girilir; hesaba ve API'ye her zaman tutar gider | KDV yüzdeli, havalimanı yolcu servis ücreti ise yolcu başına sabittir. İadede verginin yeniden hesaplanması değil, tahsil edilen tutar esastır |
-| Türkiye'den kalkışta vergi varsayılan olarak %20 gelir ve değiştirilebilir; yurt dışından kalkışta boş gelir | %20, yurt içi uçuşun genel KDV oranıdır (2007/13033 sayılı Karar; yolcu taşımacılığı indirimli listelerde yok). Oran yalnız `taxDefaults.ts` içindedir, iade hesabı bilmez |
+| Türkiye'den kalkışta vergi varsayılan olarak %20 gelir ve değiştirilebilir; yurt dışından kalkışta boş gelir | %20, yurt içi uçuşun genel KDV oranıdır (2007/13033 sayılı Karar; yolcu taşımacılığı indirimli listelerde yok). Oran sunucuda yalnız `refundOptions.ts` içindedir, iade hesabı bilmez |
 | Tutar ile yüzde arasında geçince yazılı değer silinir; %100 üstü reddedilir | Yazılı 200 TL fark edilmeden %200'e dönüşmemeli |
 | Ekranda tutarlar kuruşa yukarı yuvarlanır: 930,682 → 930,69. API tam tutarı döndürür | Yolcu kuruştan küçük bir tutar görmemeli, yuvarlama da onun aleyhine olmamalı. Basamak sayısı para biriminden gelir (JPY 0, KWD 3) |
 | Ekranda girilen vergi, isteğe konmadan önce kuruşa yukarı yuvarlanır | Tahsil edilen vergi kuruşludur. Yoksa 500,005 ücret iadesi ve 200,002 vergi ekranda 500,01 + 200,01, toplamı ise 700,01 görünürdü |
