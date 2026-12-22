@@ -12,5 +12,5 @@
 4. **Kural, daha önce satılmış kampanyalı biletlere de uygulanacak mı?** Bugüne kadar bu biletlerde yalnız vergiler iade ediliyordu. Yolcuya satışta bildirilen koşul farklı olabilir ve bilette satış tarihi yok.
    *Şimdilik:* Bütün kampanyalı biletlere uygulanıyor.
 
-5. **Ödenemeyecek kadar küçük basamaklar ödeme sırasında ne olacak?** Hesap yuvarlama yapmıyor. 999,99 TL ücretin %80'i 799,992 TL, ama karta en küçük 1 kuruş iade edilebilir. Kuralı muhasebe mi, ödeme sistemi mi belirliyor?
-   *Şimdilik:* Modül tam tutarı döndürüyor; yuvarlama yapılacaksa ödeme adımına kalıyor.
+5. **Ödenemeyecek kadar küçük basamaklar ödeme sırasında ne olacak?** Hesap yuvarlama yapmıyor, ekran kuruşa yukarı yuvarlıyor. 999,99 TL ücretin %80'i 799,992 TL, ama karta en küçük 1 kuruş iade edilebilir. Kuralı muhasebe mi, ödeme sistemi mi belirliyor?
+   *Şimdilik:* Modül tam tutarı (799,992), ekran 800,00 gösteriyor. Ödeme de yukarı yuvarlamalı, yoksa yolcu ekranda gördüğünden az alır.
