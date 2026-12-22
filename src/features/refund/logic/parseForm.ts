@@ -2,7 +2,7 @@ import { calculateTotal } from '../../../shared/core/amount.ts';
 import type { DepartureLocation, RefundPreviewRequest } from '../refund.contract.ts';
 import type { Locale } from '../../../shared/core/locale.ts';
 import { resolveTimeZone } from './departureLocations.ts';
-import type { FieldErrorKey } from './messages.ts';
+import type { FieldErrorKey } from './errorKeys.ts';
 import { roundUp } from '../../../shared/extensions/amount.ts';
 
 export type FormValues = {
