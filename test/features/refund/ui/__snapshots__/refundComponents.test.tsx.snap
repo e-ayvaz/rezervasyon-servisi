@@ -24,60 +24,28 @@ exports[`snapshot: RefundForm, dolu 1`] = `
   class="mt-8 space-y-5"
   novalidate=""
 >
-  <fieldset>
-    <legend
-      class="font-semibold"
-    >
-      Ticket type
-    </legend>
-    <div
-      class="mt-1.5 grid auto-cols-fr grid-flow-col gap-3"
-    >
-      <label
-        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
-      >
-        <input
-          checked=""
-          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
-          name="_r_0_"
-          type="radio"
-        />
-        Promotional
-      </label>
-      <label
-        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
-      >
-        <input
-          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
-          name="_r_0_"
-          type="radio"
-        />
-        Full fare
-      </label>
-    </div>
-  </fieldset>
   <div
     class="grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
   >
     <div>
       <label
         class="block font-semibold"
-        for="_r_1_"
+        for="_r_0_"
       >
         Price including taxes
       </label>
       <input
-        aria-describedby="_r_1_-description"
+        aria-describedby="_r_0_-description"
         aria-invalid="false"
         autocomplete="off"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-        id="_r_1_"
+        id="_r_0_"
         inputmode="decimal"
         value="1200"
       />
       <p
         class="mt-1.5 text-sm text-muted"
-        id="_r_1_-description"
+        id="_r_0_-description"
       >
         TRY 1,200.00. Total paid for the ticket
       </p>
@@ -85,7 +53,7 @@ exports[`snapshot: RefundForm, dolu 1`] = `
     <div>
       <label
         class="block font-semibold"
-        for="_r_2_"
+        for="_r_1_"
       >
         Taxes
       </label>
@@ -93,11 +61,11 @@ exports[`snapshot: RefundForm, dolu 1`] = `
         class="flex gap-2"
       >
         <input
-          aria-describedby="_r_2_-description"
+          aria-describedby="_r_1_-description"
           aria-invalid="false"
           autocomplete="off"
           class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-          id="_r_2_"
+          id="_r_1_"
           inputmode="decimal"
           value="20"
         />
@@ -119,7 +87,7 @@ exports[`snapshot: RefundForm, dolu 1`] = `
       </div>
       <p
         class="mt-1.5 text-sm text-muted"
-        id="_r_2_-description"
+        id="_r_1_-description"
       >
         Domestic VAT: TRY 200.00
       </p>
@@ -128,14 +96,14 @@ exports[`snapshot: RefundForm, dolu 1`] = `
   <div>
     <label
       class="block font-semibold"
-      for="_r_3_"
+      for="_r_2_"
     >
       Departure from
     </label>
     <select
       aria-invalid="false"
       class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
-      id="_r_3_"
+      id="_r_2_"
     >
       <option
         value="Istanbul"
@@ -155,14 +123,14 @@ exports[`snapshot: RefundForm, dolu 1`] = `
     <div>
       <label
         class="block font-semibold"
-        for="_r_4_"
+        for="_r_3_"
       >
         Departure date
       </label>
       <input
         aria-invalid="false"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-        id="_r_4_"
+        id="_r_3_"
         type="date"
         value="2027-03-10"
       />
@@ -170,21 +138,21 @@ exports[`snapshot: RefundForm, dolu 1`] = `
     <div>
       <label
         class="block font-semibold"
-        for="_r_5_"
+        for="_r_4_"
       >
         Departure time
       </label>
       <input
-        aria-describedby="_r_5_-description"
+        aria-describedby="_r_4_-description"
         aria-invalid="false"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-        id="_r_5_"
+        id="_r_4_"
         type="time"
         value="10:00"
       />
       <p
         class="mt-1.5 text-sm text-muted"
-        id="_r_5_-description"
+        id="_r_4_-description"
       >
         Türkiye time (UTC+3)
       </p>
@@ -204,60 +172,28 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
   class="mt-8 space-y-5"
   novalidate=""
 >
-  <fieldset>
-    <legend
-      class="font-semibold"
-    >
-      Ticket type
-    </legend>
-    <div
-      class="mt-1.5 grid auto-cols-fr grid-flow-col gap-3"
-    >
-      <label
-        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
-      >
-        <input
-          checked=""
-          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
-          name="_r_6_"
-          type="radio"
-        />
-        Promotional
-      </label>
-      <label
-        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
-      >
-        <input
-          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
-          name="_r_6_"
-          type="radio"
-        />
-        Full fare
-      </label>
-    </div>
-  </fieldset>
   <div
     class="grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
   >
     <div>
       <label
         class="block font-semibold"
-        for="_r_7_"
+        for="_r_5_"
       >
         Price including taxes
       </label>
       <input
-        aria-describedby="_r_7_-description"
+        aria-describedby="_r_5_-description"
         aria-invalid="true"
         autocomplete="off"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-        id="_r_7_"
+        id="_r_5_"
         inputmode="decimal"
         value="1200"
       />
       <p
         class="mt-1.5 text-sm font-semibold text-danger"
-        id="_r_7_-description"
+        id="_r_5_-description"
       >
         Use digits, with a point for decimals. Example: 1,250.50
       </p>
@@ -265,7 +201,7 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
     <div>
       <label
         class="block font-semibold"
-        for="_r_8_"
+        for="_r_6_"
       >
         Taxes
       </label>
@@ -273,11 +209,11 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
         class="flex gap-2"
       >
         <input
-          aria-describedby="_r_8_-description"
+          aria-describedby="_r_6_-description"
           aria-invalid="false"
           autocomplete="off"
           class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-          id="_r_8_"
+          id="_r_6_"
           inputmode="decimal"
           value="20"
         />
@@ -299,7 +235,7 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
       </div>
       <p
         class="mt-1.5 text-sm text-muted"
-        id="_r_8_-description"
+        id="_r_6_-description"
       >
         Domestic VAT: TRY 200.00
       </p>
@@ -308,14 +244,14 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
   <div>
     <label
       class="block font-semibold"
-      for="_r_9_"
+      for="_r_7_"
     >
       Departure from
     </label>
     <select
       aria-invalid="false"
       class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
-      id="_r_9_"
+      id="_r_7_"
     >
       <option
         value="Istanbul"
@@ -335,14 +271,14 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
     <div>
       <label
         class="block font-semibold"
-        for="_r_a_"
+        for="_r_8_"
       >
         Departure date
       </label>
       <input
         aria-invalid="false"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-        id="_r_a_"
+        id="_r_8_"
         type="date"
         value="2027-03-10"
       />
@@ -350,21 +286,21 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
     <div>
       <label
         class="block font-semibold"
-        for="_r_b_"
+        for="_r_9_"
       >
         Departure time
       </label>
       <input
-        aria-describedby="_r_b_-description"
+        aria-describedby="_r_9_-description"
         aria-invalid="true"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
-        id="_r_b_"
+        id="_r_9_"
         type="time"
         value="10:00"
       />
       <p
         class="mt-1.5 text-sm font-semibold text-danger"
-        id="_r_b_-description"
+        id="_r_9_-description"
       >
         Choose the departure time.
       </p>

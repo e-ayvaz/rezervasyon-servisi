@@ -13,7 +13,6 @@ const domestic = (en: string, tr = en): DepartureLocation => ({
 
 /** Formun seçenekleri. Veritabanı veya başka bir servis bağlanınca yalnız bu dosya değişir, ekran değişmez. */
 export const REFUND_OPTIONS: RefundOptions = {
-  fareTypes: ['promotional', 'full'],
   departureLocations: [
     domestic('Istanbul', 'İstanbul'),
     domestic('Ankara'),

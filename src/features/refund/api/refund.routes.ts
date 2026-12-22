@@ -18,7 +18,7 @@ const bodySchema = {
   additionalProperties: false,
   required: ['fareType', 'fare', 'tax', 'currency', 'departureLocal', 'departureTimeZone'],
   properties: {
-    fareType: { type: 'string', enum: REFUND_OPTIONS.fareTypes },
+    fareType: { type: 'string', enum: ['full', 'promotional'] },
     fare: { type: 'number', minimum: 0, maximum: MAX_AMOUNT },
     tax: { type: 'number', minimum: 0, maximum: MAX_AMOUNT },
     currency: { type: 'string', maxLength: 3 },

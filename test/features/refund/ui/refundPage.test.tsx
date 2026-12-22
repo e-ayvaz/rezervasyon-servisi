@@ -55,7 +55,7 @@ test('hesaplar: isteği tutar olarak gönderir, form değişince eski sonucu sil
   expect(JSON.parse(String(api.mock.lastCall?.[1]?.body))).toEqual({
     fareType: 'promotional', fare: 1000, tax: 200, currency: 'TRY', departureLocal: '2027-03-10T10:00', departureTimeZone: 'Europe/Istanbul',
   });
-  await userEvent.click(screen.getByRole('radio', { name: 'Full fare' }));
+  fireEvent.change(screen.getByLabelText('Price including taxes'), { target: { value: '1,300' } });
   expect(total()).toBeNull();
 });
 

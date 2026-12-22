@@ -37,7 +37,6 @@ export type DepartureLocation = {
 
 /** Formun bütün seçenekleri ve başlangıç değerleri; ekranda sabit iş verisi tutulmaz. */
 export type RefundOptions = {
-  fareTypes: RefundPreviewRequest['fareType'][];
   departureLocations: DepartureLocation[];
   defaults: { fareType: RefundPreviewRequest['fareType']; currency: string; departureLocation: string };
 };
