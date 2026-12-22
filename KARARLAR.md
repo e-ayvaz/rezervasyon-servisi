@@ -34,6 +34,7 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | Yanıt cache'lenmez (`no-store`) | Tutar zamana bağlı; eski yanıt yanlış kademe gösterebilir |
 | Yanıtta kırılım ve son geçerli an var | Yolcuya tutarın nedeni ve ne zaman düşeceği söylenebilir |
 | UTC farkı kullanıcıya sorulmaz; kalkış yeri ve tarihten bulunup gösterilir | Bilette yerel saat yazar. Fark yaz saatiyle değişir (Londra kışın UTC+0, yazın UTC+1); elle seçtirmek yanlış kademeye yol açabilir |
+| Form alanları `src/shared/ui` altında parametreyle çalışan ortak bileşenlerdir (`TextField`, `SelectField`, `RadioGroup`); iadeye özel metin ve seçenekler `features/refund/ui`'da kalır | Yeni bir ekran aynı alanları hazır kullanır. Atomic Design'ın bütün katmanları kurulmadı, tek ekran için fazla |
 | Form değişince veya son geçerli an geçince sonuç silinir | Ekrandaki tutar her zaman ekrandaki bilete ait ve güncel olmalı |
 | Hatalı formda ilk hatalı alana odaklanılır; ekran çökerse yenileme düğmeli bir mesaj çıkar | Ekran okuyucu hatayı okumalı, sayfa boş kalmamalı |
 | Vergi ekranda tutar veya yüzde olarak girilir; hesaba ve API'ye her zaman tutar gider | KDV yüzdeli, havalimanı yolcu servis ücreti ise yolcu başına sabittir. İadede verginin yeniden hesaplanması değil, tahsil edilen tutar esastır |
