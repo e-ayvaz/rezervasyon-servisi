@@ -1,33 +1,12 @@
-import type { Locale } from '../../../shared/core/locale.ts';
+import type { DepartureLocation } from '../refund.contract.ts';
 
-export type DepartureLocation = { id: string; timeZone: string; names: Record<Locale, string> };
+/** Seçim, listedeki bir yerin kimliği veya doğrudan bir saat dilimidir. */
+const findLocation = (selection: string, locations: readonly DepartureLocation[]) =>
+  locations.find(({ id, timeZone }) => id === selection || timeZone === selection);
 
-export const TURKEY_TIME_ZONE = 'Europe/Istanbul';
+export const resolveTimeZone = (selection: string, locations: readonly DepartureLocation[]): string =>
+  findLocation(selection, locations)?.timeZone ?? selection;
 
-const location = (timeZone: string, en: string, tr = en): DepartureLocation => ({ id: en, timeZone, names: { en, tr } });
-
-/** Sık kullanılan yerler için kısayol. Listede olmayan kalkışlar saat dilimiyle seçilir. */
-export const DOMESTIC: readonly DepartureLocation[] = [
-  location(TURKEY_TIME_ZONE, 'Istanbul', 'İstanbul'),
-  location(TURKEY_TIME_ZONE, 'Ankara'),
-  location(TURKEY_TIME_ZONE, 'Izmir', 'İzmir'),
-  location(TURKEY_TIME_ZONE, 'Antalya'),
-  location(TURKEY_TIME_ZONE, 'Adana'),
-  location(TURKEY_TIME_ZONE, 'Trabzon'),
-];
-
-export const INTERNATIONAL: readonly DepartureLocation[] = [
-  location('Europe/Amsterdam', 'Amsterdam'),
-  location('Asia/Baku', 'Baku', 'Bakü'),
-  location('Europe/Berlin', 'Berlin'),
-  location('Asia/Dubai', 'Dubai'),
-  location('Europe/London', 'London', 'Londra'),
-  location('America/New_York', 'New York'),
-  location('Europe/Paris', 'Paris'),
-  location('Asia/Tokyo', 'Tokyo'),
-];
-
-/** Listedeki yeri saat dilimine çevirir; değer zaten bir saat dilimiyse aynen döner. */
-export function resolveTimeZone(selection: string): string {
-  return [...DOMESTIC, ...INTERNATIONAL].find(({ id }) => id === selection)?.timeZone ?? selection;
-}
+/** Kalkış yeri için önerilen vergi yüzdesi; öneri yoksa null. */
+export const defaultTaxPercent = (selection: string, locations: readonly DepartureLocation[]): number | null =>
+  findLocation(selection, locations)?.defaultTaxPercent ?? null;

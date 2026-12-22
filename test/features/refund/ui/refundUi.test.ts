@@ -2,12 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatAmount, roundUp } from '../../../../src/shared/extensions/amount.ts';
 import { formatDuration } from '../../../../src/shared/extensions/duration.ts';
+import { REFUND_OPTIONS } from '../../../../src/features/refund/api/refundOptions.ts';
 import { isExpired } from '../../../../src/features/refund/ui/isExpired.ts';
 import { timelinePosition } from '../../../../src/features/refund/ui/timelinePosition.ts';
-import { changeField, defaultTax } from '../../../../src/features/refund/ui/taxDefaults.ts';
+import { changeField as changeFieldIn, defaultTax } from '../../../../src/features/refund/ui/taxDefaults.ts';
 import { departureTimeHint } from '../../../../src/features/refund/ui/fieldHints.ts';
 import { parseForm, parseAmount, taxAmount } from '../../../../src/features/refund/ui/parseForm.ts';
+import type { FormValues } from '../../../../src/features/refund/ui/parseForm.ts';
 import { calculateTotal } from '../../../../src/shared/core/amount.ts';
+
+const locations = REFUND_OPTIONS.departureLocations;
 
 const parseCases: [text: string, expected: number | null][] = [
   ['1000', 1000], ['1.000', 1000], ['1.250,50', 1250.5], ['999,99', 999.99], ['1.234.567,125', 1234567.125], [' 0 ', 0],
@@ -66,10 +70,10 @@ test('şu anın çizgideki yeri kademe sınırlarıyla örtüşür', () => {
 
 test('form isteğe çevrilir; yer adı saat dilimine dönüşür', () => {
   const form = { fareType: 'promotional', fare: '1.000', taxMode: 'amount', tax: '200', currency: 'EUR', departureLocation: 'London', departureLocal: '2027-03-10T10:00' } as const;
-  assert.deepEqual(parseForm(form, 'tr'), {
+  assert.deepEqual(parseForm(form, locations, 'tr'), {
     request: { fareType: 'promotional', fare: 1000, tax: 200, currency: 'EUR', departureLocal: '2027-03-10T10:00', departureTimeZone: 'Europe/London' },
   });
-  const incomplete = parseForm({ ...form, fare: '', departureLocal: '' }, 'tr');
+  const incomplete = parseForm({ ...form, fare: '', departureLocal: '' }, locations, 'tr');
   assert.deepEqual('errors' in incomplete && Object.keys(incomplete.errors), ['fare', 'departureLocal']);
 });
 
@@ -91,15 +95,16 @@ for (const [name, fare, taxMode, tax, expected] of taxCases) {
 
 test('yüzde girilen vergi API\'ye tutar olarak gider; hatalı oranın mesajı orana özeldir', () => {
   const form = { fareType: 'full', fare: '1000', taxMode: 'percent', tax: '10', currency: 'TRY', departureLocation: 'Ankara', departureLocal: '2027-03-10T10:00' } as const;
-  const parsed = parseForm(form, 'tr');
+  const parsed = parseForm(form, locations, 'tr');
   assert.equal('request' in parsed && parsed.request.tax, 100);
-  const invalidRate = parseForm({ ...form, tax: '200' }, 'tr');
+  const invalidRate = parseForm({ ...form, tax: '200' }, locations, 'tr');
   assert.equal('errors' in invalidRate && invalidRate.errors.tax, 'percent');
-  const withoutFare = parseForm({ ...form, fare: '' }, 'tr');
+  const withoutFare = parseForm({ ...form, fare: '' }, locations, 'tr');
   assert.deepEqual('errors' in withoutFare && Object.keys(withoutFare.errors), ['fare']);
 });
 
-const emptyForm = { fareType: 'promotional', fare: '1000', currency: 'TRY', departureLocation: 'Istanbul', departureLocal: '', ...defaultTax('Istanbul') } as const;
+const emptyForm = { fareType: 'promotional', fare: '1000', currency: 'TRY', departureLocation: 'Istanbul', departureLocal: '', ...defaultTax('Istanbul', locations, 'tr') } as const;
+const changeField = <Field extends keyof FormValues>(form: FormValues, field: Field, value: FormValues[Field]) => changeFieldIn(form, field, value, locations, 'tr');
 const taxOf = ({ taxMode, tax }: { taxMode: string; tax: string }) => [taxMode, tax];
 
 test("Türkiye'den kalkışta varsayılan vergi %20 KDV'dir", () => {
@@ -111,6 +116,17 @@ test('kalkış yurt dışına çevrilince %20 kalkar, geri dönünce gelir', () 
   const abroad = changeField(emptyForm, 'departureLocation', 'London');
   assert.deepEqual(taxOf(abroad), ['amount', '']);
   assert.deepEqual(taxOf(changeField(abroad, 'departureLocation', 'Ankara')), ['percent', '20']);
+});
+
+test('ekran oranı API verisinden alır; ondalıklı oran seçili dilde yazılır', () => {
+  const changed = locations.map((location) => ({ ...location, defaultTaxPercent: 8.5 }));
+  assert.deepEqual(['en', 'tr'].map((locale) => defaultTax('London', changed, locale as 'en' | 'tr').tax), ['8.5', '8,5']);
+  assert.deepEqual(taxOf(defaultTax('Istanbul', [], 'tr')), ['amount', '']);
+});
+
+test('kalkış saat dilimiyle seçilince de aynı vergi önerilir', () => {
+  assert.deepEqual(taxOf(defaultTax('Europe/Istanbul', locations, 'tr')), ['percent', '20']);
+  assert.deepEqual(taxOf(defaultTax('Asia/Kathmandu', locations, 'tr')), ['amount', '']);
 });
 
 test('kullanıcının yazdığı vergi kalkış yeri değişince korunur', () => {

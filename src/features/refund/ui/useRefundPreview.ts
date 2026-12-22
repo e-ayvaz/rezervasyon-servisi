@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../../../shared/ui/LocaleProvider.tsx';
 import type { Locale } from '../../../shared/core/locale.ts';
-import type { RefundPreview } from '../refund.contract.ts';
+import type { RefundOptions, RefundPreview } from '../refund.contract.ts';
 import { fetchRefundPreview } from './refund.api.ts';
 import { toErrorKeys } from './errorKeys.ts';
 import type { GeneralErrorKey } from './messages.ts';
 import { convertAmount, parseForm } from './parseForm.ts';
 import type { FormValues, FormErrors } from './parseForm.ts';
 import { isExpired } from './isExpired.ts';
-import { changeField, defaultTax } from './taxDefaults.ts';
+import { changeField, initialValues } from './taxDefaults.ts';
 import { resolveTimeZone } from './departureLocations.ts';
-
-const INITIAL_VALUES: FormValues = { fareType: 'promotional', fare: '', ...defaultTax('Istanbul'), currency: 'TRY', departureLocation: 'Istanbul', departureLocal: '' };
 
 export type CalculatedRefund = { preview: RefundPreview; timeZone: string };
 
-export function useRefundPreview() {
+export function useRefundPreview(options: RefundOptions) {
+  const { departureLocations } = options;
   const { locale, setLocale } = useLocale();
-  const [form, setForm] = useState(INITIAL_VALUES);
+  const [form, setForm] = useState(() => initialValues(options, locale));
   const [errors, setErrors] = useState<FormErrors>({});
   const [generalError, setGeneralError] = useState<GeneralErrorKey | null>(null);
   const [result, setResult] = useState<CalculatedRefund | null>(null);
@@ -46,7 +45,7 @@ export function useRefundPreview() {
   /** Form değişince eski sonuç silinir: ekrandaki tutar her zaman ekrandaki bilete aittir. */
   function updateField<Field extends keyof FormValues>(field: Field, value: FormValues[Field]) {
     latestRequest.current++;
-    setForm((current) => changeField(current, field, value));
+    setForm((current) => changeField(current, field, value, departureLocations, locale));
     setErrors((current) => ({ ...current, [field]: undefined, ...((field === 'taxMode' || field === 'departureLocation') && { tax: undefined }) }));
     setGeneralError(null);
     setResult(null);
@@ -62,7 +61,7 @@ export function useRefundPreview() {
   async function calculate() {
     setGeneralError(null);
     setResult(null);
-    const parsed = parseForm(form, locale);
+    const parsed = parseForm(form, departureLocations, locale);
     if ('errors' in parsed) return rejectFields(parsed.errors);
     setErrors({});
     setIsPending(true);
@@ -70,7 +69,7 @@ export function useRefundPreview() {
     const response = await fetchRefundPreview(parsed.request);
     if (requestNo !== latestRequest.current) return;
     setIsPending(false);
-    if ('data' in response) return setResult({ preview: response.data, timeZone: resolveTimeZone(form.departureLocation) });
+    if ('data' in response) return setResult({ preview: response.data, timeZone: resolveTimeZone(form.departureLocation, departureLocations) });
     const keys = toErrorKeys(response.error);
     if ('fields' in keys) rejectFields(keys.fields);
     else setGeneralError(keys.general);

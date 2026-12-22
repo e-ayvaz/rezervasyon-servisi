@@ -2,10 +2,12 @@ import type { Locale } from '../../../shared/core/locale.ts';
 import { localToInstant } from '../../../shared/core/time.ts';
 import { formatAmount, formatPercent } from '../../../shared/extensions/amount.ts';
 import { formatUtcOffset } from '../../../shared/extensions/dateTime.ts';
+import type { DepartureLocation } from '../refund.contract.ts';
+import { defaultTaxPercent } from './departureLocations.ts';
 import { MESSAGES } from './messages.ts';
 import { parseAmount, taxAmount } from './parseForm.ts';
 import type { FormValues } from './parseForm.ts';
-import { DOMESTIC_VAT_PERCENT, isDomestic } from './taxDefaults.ts';
+import { defaultTaxText } from './taxDefaults.ts';
 
 /** "1.250" İngilizcede 1,25, Türkçede 1250'dir; nasıl okunduğu gösterilir ki yanlış tutar fark edilsin. */
 function withReadAmount(hint: string, amount: number | null, currency: string, locale: Locale): string {
@@ -14,13 +16,13 @@ function withReadAmount(hint: string, amount: number | null, currency: string, l
 
 export const fareHint = (form: FormValues, locale: Locale) => withReadAmount(MESSAGES[locale].fareHint, parseAmount(form.fare, locale), form.currency, locale);
 
-export function taxHint(form: FormValues, locale: Locale): string {
+export function taxHint(form: FormValues, locations: readonly DepartureLocation[], locale: Locale): string {
   const messages = MESSAGES[locale];
   const amount = taxAmount(form, locale);
   if (form.taxMode === 'amount') return withReadAmount(messages.taxAmountHint, amount, form.currency, locale);
-  const isDomesticDeparture = isDomestic(form.departureLocation);
-  if (amount !== null) return messages.calculatedTax(formatAmount(amount, form.currency, locale), isDomesticDeparture && form.tax === DOMESTIC_VAT_PERCENT);
-  return isDomesticDeparture ? messages.domesticVatHint(formatPercent(Number(DOMESTIC_VAT_PERCENT), locale)) : messages.taxPercentHint;
+  const suggestedPercent = defaultTaxPercent(form.departureLocation, locations);
+  if (amount !== null) return messages.calculatedTax(formatAmount(amount, form.currency, locale), suggestedPercent !== null && form.tax === defaultTaxText(form.departureLocation, locations, locale));
+  return suggestedPercent === null ? messages.taxPercentHint : messages.domesticVatHint(formatPercent(suggestedPercent, locale));
 }
 
 /** Kalkış saatinin hangi saate göre girildiği; tarih seçilince UTC farkı da görünür. */

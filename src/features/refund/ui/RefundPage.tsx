@@ -1,27 +1,41 @@
-import { useEffect } from 'react';
-import { LocaleSwitch } from '../../../shared/ui/LocaleSwitch.tsx';
+import { Button } from '../../../shared/ui/Button.tsx';
+import { ErrorMessage } from '../../../shared/ui/ErrorMessage.tsx';
+import { useLocale } from '../../../shared/ui/LocaleProvider.tsx';
+import type { RefundOptions } from '../refund.contract.ts';
 import { MESSAGES } from './messages.ts';
 import { RefundForm } from './RefundForm.tsx';
-import { RefundResult } from './RefundResult.tsx';
+import { RefundLayout } from './RefundLayout.tsx';
+import { useRefundOptions } from './useRefundOptions.ts';
 import { useRefundPreview } from './useRefundPreview.ts';
 
 export function RefundPage() {
-  const { result, changeLocale, ...form } = useRefundPreview();
-  const messages = MESSAGES[form.locale];
-  useEffect(() => {
-    document.title = messages.title;
-  }, [messages]);
+  const { options, error, retry } = useRefundOptions();
+  const { locale, setLocale } = useLocale();
+  const messages = MESSAGES[locale];
+  if (options) return <RefundCalculator options={options} />;
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(31rem,2fr)_3fr]">
-      <div className="mx-auto w-full max-w-2xl px-5 pt-3 pb-8 sm:px-10 sm:pb-10 lg:px-8 xl:px-10">
-        <LocaleSwitch locale={form.locale} onChange={changeLocale} />
-        <h1 className="text-4xl leading-tight font-extrabold tracking-tight">{messages.title}</h1>
-        <p className="mt-2 max-w-prose text-muted">
-          {messages.intro}
-        </p>
-        <RefundForm {...form} />
+    <RefundLayout locale={locale} onLocaleChange={setLocale} result={null}>
+      <div className="mt-8 space-y-5">
+        {error ? (
+          <>
+            <ErrorMessage>{messages.generalErrors[error]}</ErrorMessage>
+            <Button type="button" onClick={retry}>
+              {messages.retry}
+            </Button>
+          </>
+        ) : (
+          <p role="status">{messages.loading}</p>
+        )}
       </div>
-      <RefundResult result={result} locale={form.locale} />
-    </main>
+    </RefundLayout>
+  );
+}
+
+function RefundCalculator({ options }: { options: RefundOptions }) {
+  const { result, changeLocale, ...form } = useRefundPreview(options);
+  return (
+    <RefundLayout locale={form.locale} onLocaleChange={changeLocale} result={result}>
+      <RefundForm {...form} options={options} />
+    </RefundLayout>
   );
 }

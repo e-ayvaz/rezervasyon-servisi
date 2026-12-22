@@ -4,6 +4,7 @@ import { ErrorMessage } from '../../../shared/ui/ErrorMessage.tsx';
 import { RadioGroup } from '../../../shared/ui/RadioGroup.tsx';
 import { SelectField } from '../../../shared/ui/SelectField.tsx';
 import { TextField, TextFieldWithUnit } from '../../../shared/ui/TextField.tsx';
+import type { RefundOptions } from '../refund.contract.ts';
 import { resolveTimeZone } from './departureLocations.ts';
 import { departureTimeHint, fareHint, taxHint } from './fieldHints.ts';
 import { currencyOptions, departureLocationOptions, fareTypeOptions, taxModeOptions } from './formOptions.ts';
@@ -13,9 +14,9 @@ import type { useRefundPreview } from './useRefundPreview.ts';
 
 const TWO_COLUMNS = 'grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]';
 
-type Props = Pick<ReturnType<typeof useRefundPreview>, 'form' | 'errors' | 'generalError' | 'rejectedCount' | 'isPending' | 'updateField' | 'calculate' | 'locale'>;
+type Props = Pick<ReturnType<typeof useRefundPreview>, 'form' | 'errors' | 'generalError' | 'rejectedCount' | 'isPending' | 'updateField' | 'calculate' | 'locale'> & { options: RefundOptions };
 
-export function RefundForm({ form, errors, generalError, rejectedCount, isPending, updateField, calculate, locale }: Props) {
+export function RefundForm({ form, errors, generalError, rejectedCount, isPending, updateField, calculate, locale, options }: Props) {
   const messages = MESSAGES[locale];
   const formElement = useRef<HTMLFormElement>(null);
 
@@ -41,12 +42,12 @@ export function RefundForm({ form, errors, generalError, rejectedCount, isPendin
         void calculate();
       }}
     >
-      <RadioGroup label={messages.fareType} options={fareTypeOptions(locale)} value={form.fareType} onChange={(value) => updateField('fareType', value)} />
+      <RadioGroup label={messages.fareType} options={fareTypeOptions(options, locale)} value={form.fareType} onChange={(value) => updateField('fareType', value)} />
       <div className={TWO_COLUMNS}>
         <TextField label={messages.fare} hint={fareHint(form, locale)} inputMode="decimal" autoComplete="off" {...bind('fare')} />
         <TextFieldWithUnit
           label={messages.tax}
-          hint={taxHint(form, locale)}
+          hint={taxHint(form, options.departureLocations, locale)}
           inputMode="decimal"
           autoComplete="off"
           {...bind('tax')}
@@ -56,10 +57,10 @@ export function RefundForm({ form, errors, generalError, rejectedCount, isPendin
           onUnitChange={(value) => updateField('taxMode', value)}
         />
       </div>
-      <SelectField label={messages.currency} options={currencyOptions(locale)} {...bind('currency')} />
+      <SelectField label={messages.currency} options={currencyOptions(options, locale)} {...bind('currency')} />
       <div className={TWO_COLUMNS}>
-        <SelectField label={messages.departureLocation} options={departureLocationOptions(locale)} {...bind('departureLocation')} />
-        <TextField label={messages.departureTime} hint={departureTimeHint(form.departureLocal, resolveTimeZone(form.departureLocation), locale)} type="datetime-local" {...bind('departureLocal')} />
+        <SelectField label={messages.departureLocation} options={departureLocationOptions(options, locale)} {...bind('departureLocation')} />
+        <TextField label={messages.departureTime} hint={departureTimeHint(form.departureLocal, resolveTimeZone(form.departureLocation, options.departureLocations), locale)} type="datetime-local" {...bind('departureLocal')} />
       </div>
       {generalError && <ErrorMessage>{messages.generalErrors[generalError]}</ErrorMessage>}
       <Button type="submit" disabled={isPending}>

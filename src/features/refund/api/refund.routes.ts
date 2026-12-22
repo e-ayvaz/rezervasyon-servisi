@@ -4,10 +4,11 @@ import { InvalidInputError } from '../../../shared/core/errors.ts';
 import { localToInstant } from '../../../shared/core/time.ts';
 import { calculateRefund } from '../domain/calculateRefund.ts';
 import { PROMOTIONAL_REFUND_TIERS } from '../domain/refundRules.ts';
-import { REFUND_PREVIEW_PATH } from '../refund.contract.ts';
+import { REFUND_OPTIONS_PATH, REFUND_PREVIEW_PATH } from '../refund.contract.ts';
 import type { RefundPreviewRequest, RefundPreview } from '../refund.contract.ts';
+import { REFUND_OPTIONS } from './refundOptions.ts';
 
-const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
+const CURRENCIES = new Set(REFUND_OPTIONS.currencies);
 
 /** Gerçek hiçbir bilette aşılmaz; üstünde `number` kuruşları kaybeder, toplam sonsuza taşabilir. */
 const MAX_AMOUNT = 1e12;
@@ -17,7 +18,7 @@ const bodySchema = {
   additionalProperties: false,
   required: ['fareType', 'fare', 'tax', 'currency', 'departureLocal', 'departureTimeZone'],
   properties: {
-    fareType: { type: 'string', enum: ['full', 'promotional'] },
+    fareType: { type: 'string', enum: REFUND_OPTIONS.fareTypes },
     fare: { type: 'number', minimum: 0, maximum: MAX_AMOUNT },
     tax: { type: 'number', minimum: 0, maximum: MAX_AMOUNT },
     currency: { type: 'string', maxLength: 3 },
@@ -27,6 +28,8 @@ const bodySchema = {
 };
 
 export function refundRoutes(app: FastifyInstance, { now }: { now: () => Date }): void {
+  app.get(REFUND_OPTIONS_PATH, async (request) => successResponse(request.id, now(), REFUND_OPTIONS));
+
   app.post<{ Body: RefundPreviewRequest }>(REFUND_PREVIEW_PATH, { schema: { body: bodySchema } }, async (request) => {
     const { currency, ...ticket } = request.body;
     if (!CURRENCIES.has(currency)) throw new InvalidInputError('currency', `Bilinmeyen para birimi: "${currency}"`);
