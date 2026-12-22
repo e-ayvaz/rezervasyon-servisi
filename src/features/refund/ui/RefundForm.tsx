@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '../../../shared/ui/Button.tsx';
 import { ErrorMessage } from '../../../shared/ui/ErrorMessage.tsx';
-import { RadioGroup } from '../../../shared/ui/RadioGroup.tsx';
 import { SelectField } from '../../../shared/ui/SelectField.tsx';
 import { TextField, TextFieldWithUnit } from '../../../shared/ui/TextField.tsx';
 import type { RefundOptions } from '../refund.contract.ts';
 import { timeZoneOf } from '../logic/departureLocations.ts';
 import { departureTimeHint, priceHint, taxHint } from './fieldHints.ts';
-import { departureLocationOptions, fareTypeOptions, taxModeOptions } from './formOptions.ts';
+import { departureLocationOptions, taxModeOptions } from './formOptions.ts';
 import { MESSAGES } from './messages.ts';
 import type { FormValues } from '../logic/parseForm.ts';
 import type { useRefundPreview } from './useRefundPreview.ts';
@@ -42,7 +41,6 @@ export function RefundForm({ form, errors, generalError, rejectedCount, isPendin
         void calculate();
       }}
     >
-      <RadioGroup label={messages.fareType} options={fareTypeOptions(options, locale)} value={form.fareType} onChange={(value) => updateField('fareType', value)} />
       <div className={TWO_COLUMNS}>
         <TextField label={messages.price} hint={priceHint(form, locale)} inputMode="decimal" autoComplete="off" {...bind('price')} />
         <TextFieldWithUnit

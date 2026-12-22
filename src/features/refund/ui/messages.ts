@@ -3,9 +3,7 @@ import type { FieldErrorKey, GeneralErrorKey } from '../logic/errorKeys.ts';
 
 const en = {
   title: 'Ticket refund calculator',
-  intro: 'For refunds requested by the passenger. If the airline cancelled the flight, this calculation does not apply.',
-  fareType: 'Ticket type',
-  fareTypes: { promotional: 'Promotional', full: 'Full fare' },
+  intro: 'For promotional tickets, when the passenger requests the refund. If the airline cancelled the flight, this calculation does not apply.',
   price: 'Price including taxes',
   priceHint: 'Total paid for the ticket',
   tax: 'Taxes',
@@ -67,9 +65,7 @@ export type Messages = typeof en;
 
 const tr: Messages = {
   title: 'Bilet iadesi hesaplama',
-  intro: 'Yolcunun kendi isteğiyle yaptığı iadeler içindir. Uçuşu havayolu iptal ettiyse bu hesap geçerli değildir.',
-  fareType: 'Bilet türü',
-  fareTypes: { promotional: 'Kampanyalı', full: 'Tam ücretli' },
+  intro: 'Kampanyalı biletlerde, yolcunun kendi isteğiyle yaptığı iadeler içindir. Uçuşu havayolu iptal ettiyse bu hesap geçerli değildir.',
   price: 'Vergi dahil fiyat',
   priceHint: 'Bilet için ödenen toplam',
   tax: 'Vergiler',

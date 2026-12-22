@@ -6,7 +6,7 @@ export type FieldErrorKey = 'amount' | 'percent' | 'taxAbovePrice' | 'dateMissin
 export type GeneralErrorKey = 'connection' | 'rateLimited' | 'unauthorized' | 'expired' | 'unexpected';
 
 const FORM_FIELDS: Record<string, keyof FormValues> = {
-  fareType: 'fareType', fare: 'price', tax: 'tax', departureLocal: 'departureTime', departureTimeZone: 'departureLocation',
+  fare: 'price', tax: 'tax', departureLocal: 'departureTime', departureTimeZone: 'departureLocation',
 };
 const FIELD_ERRORS: Partial<Record<keyof FormValues, FieldErrorKey>> = { departureTime: 'departureInvalid' };
 const GENERAL_ERRORS: Partial<Record<ErrorCode, GeneralErrorKey>> = {

@@ -1,7 +1,6 @@
 import type { RefundOptions, RefundPreview } from '../../src/features/refund/refund.contract.ts';
 
 export const options: RefundOptions = {
-  fareTypes: ['promotional', 'full'],
   departureLocations: [
     { id: 'Istanbul', timeZone: 'Europe/Istanbul', names: { en: 'Istanbul', tr: 'İstanbul' }, defaultTaxPercent: 20 },
     { id: 'London', timeZone: 'Europe/London', names: { en: 'London', tr: 'Londra' }, defaultTaxPercent: null },
