@@ -1,7 +1,7 @@
 # Testler
 
 - `npm test`: iade kuralı, 63 test. Paket kurulumu gerektirmez.
-- `npm run test:all`: API ve arayüz mantığı dahil 190 test. Önce `npm ci`.
+- `npm run test:all`: API ve arayüz mantığı dahil 195 test. Önce `npm ci`.
 - `npm run check`: tip kontrolü, lint, bütün testler ve build.
 
 ## Değiştirdiğim
@@ -30,6 +30,7 @@
 | API: istemcinin saat veya toplam göndermesi, metin, negatif ve dev tutar, tam bilette bozuk tarih, eksik saat dilimi, büyük gövde | Tutarın dışarıdan değiştirilememesi |
 | API yanıt biçimi (snapshot) | Alan adlarının fark edilmeden değişmemesi. Tutarlar ayrıca elle yazılmış değerlerle doğrulanır; snapshot tek başına yanlış tutarı yakalayamaz |
 | Vergi girişi: tutar, yüzde, ondalıklı oran, %100 üstü, ücret boşken yüzde | Yüzdenin doğru tutara çevrilmesi ve iki girişin karışmaması |
+| Form seçenekleri ucu: başlangıç değerleri listelerde var, sunulan her yeri ve saat dilimini hesaplama ucu kabul ediyor, anahtarsız verilmiyor | Ekranın, API'nin reddedeceği bir seçenek sunmaması |
 | Vergi varsayılanı: Türkiye'de %20, yurt dışında boş; kullanıcının yazdığı değer korunur | Yanlış ülkeye %20 KDV önerilmemesi |
 | UTC farkı: kış, yaz, dakikalı fark, atlanan saat | Kalkış saatinin hangi saate göre girildiğinin doğru gösterilmesi |
 | Eski arayüz (`src/iade.ts`): hazır testler, saat dilimi aktarımı, bilinmeyen tür | İngilizce modele geçişin dışarıdan görünen davranışı değiştirmemesi |
