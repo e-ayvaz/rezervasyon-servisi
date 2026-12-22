@@ -1,23 +1,39 @@
-import { KAMPANYALI_IADE_KADEMELERI } from './data/iadeKurallari.ts';
-import type { Bilet } from './types/bilet.types.ts';
-import { yuzdeliToplam } from './utils/tutar.ts';
-import { kalanSaat } from './utils/zaman.ts';
+import type { Ticket } from './features/refund/domain/ticket.types.ts';
+import { calculateRefund, remainingHours } from './features/refund/domain/calculateRefund.ts';
+import { InvalidInputError } from './shared/core/errors.ts';
 
-export type { Bilet };
-export { kalanSaat };
+/**
+ * Uyum katmanı: teslim alınan modülün dış arayüzü (`iadeBedeli`, `kalanSaat`, `Bilet`) aynen korunur.
+ * Projede kod adları İngilizcedir; Türkçe adlar yalnız bu dosyada kalır ve burada çevrilir.
+ */
+export type Bilet = {
+  tur: 'tam' | 'kampanyali';
+  ucret: number;
+  vergi: number;
+  kalkisYerel: string;
+  kalkisSaatDilimi?: string;
+};
 
-function biletiDogrula(b: Bilet): void {
-  if (b.tur !== 'tam' && b.tur !== 'kampanyali') throw new RangeError(`Bilinmeyen bilet türü: "${b.tur}"`);
-  for (const alan of ['ucret', 'vergi'] as const) {
-    if (!Number.isFinite(b[alan]) || b[alan] < 0) throw new RangeError(`Geçersiz ${alan}: ${b[alan]}`);
-  }
+const FARE_TYPES: Record<string, Ticket['fareType']> = { tam: 'full', kampanyali: 'promotional' };
+
+function toTicket(bilet: Bilet): Ticket {
+  const fareType = Object.hasOwn(FARE_TYPES, bilet.tur) ? FARE_TYPES[bilet.tur] : undefined;
+  if (!fareType) throw new InvalidInputError('tur', `Bilinmeyen bilet türü: "${bilet.tur}"`);
+  return {
+    fareType,
+    fare: bilet.ucret,
+    tax: bilet.vergi,
+    departureLocal: bilet.kalkisYerel,
+    ...(bilet.kalkisSaatDilimi !== undefined && { departureTimeZone: bilet.kalkisSaatDilimi }),
+  };
 }
 
-/** İade edilecek tutar, biletin para biriminde ve yuvarlanmadan. `simdi`: yolcunun iade talebinin alındığı an. */
-export function iadeBedeli(b: Bilet, simdi: Date): number {
-  biletiDogrula(b);
-  if (b.tur === 'tam') return yuzdeliToplam(b.ucret, 100, b.vergi);
-  const kalan = kalanSaat(b, simdi);
-  const yuzde = KAMPANYALI_IADE_KADEMELERI.find((k) => kalan >= k.enAzKalanSaat)?.ucretYuzdesi ?? 0;
-  return yuzdeliToplam(b.ucret, yuzde, b.vergi);
+/** İade edilecek toplam tutar. */
+export function iadeBedeli(bilet: Bilet, simdi: Date): number {
+  return calculateRefund(toTicket(bilet), simdi).total;
+}
+
+/** Kalkışa kalan saat; kalkıştan sonra negatiftir. */
+export function kalanSaat(bilet: Bilet, simdi: Date): number {
+  return remainingHours(toTicket(bilet), simdi);
 }
