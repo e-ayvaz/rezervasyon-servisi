@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatDuration, formatAmount } from '../../../../src/features/refund/ui/format.ts';
+import { isExpired } from '../../../../src/features/refund/ui/isExpired.ts';
 import { timelinePosition } from '../../../../src/features/refund/ui/timelinePosition.ts';
 import { changeField, defaultTax } from '../../../../src/features/refund/ui/taxDefaults.ts';
 import { departureTimeHint } from '../../../../src/features/refund/ui/format.ts';
@@ -11,6 +12,7 @@ import { calculateTotal } from '../../../../src/shared/core/amount.ts';
 const parseCases: [text: string, expected: number | null][] = [
   ['1000', 1000], ['1.000', 1000], ['1.250,50', 1250.5], ['999,99', 999.99], ['1.234.567,125', 1234567.125], [' 0 ', 0],
   ['999.99', null], ['1,000.50', null], ['-5', null], ['', null], ['1e3', null], ['10.00', null],
+  ['0.500', null], ['0,5', 0.5],
 ];
 for (const [text, expected] of parseCases) {
   test(`tutar okunur: "${text}" → ${expected}`, () => assert.equal(parseAmount(text, 'tr'), expected));
@@ -41,6 +43,13 @@ test('ekrandaki ücret ve vergi satırlarının toplamı, ekrandaki iade tutarı
       }
     }
   }
+});
+
+test('sonuç, son geçerli anda durur, 1 ms sonra silinir; süresiz sonuç hiç silinmez', () => {
+  const calculatedAt = '2027-03-07T06:59:00.000Z';
+  const validUntil = '2027-03-07T07:00:00.000Z';
+  assert.deepEqual([60_000, 60_001].map((elapsedMs) => isExpired({ calculatedAt, validUntil }, elapsedMs)), [false, true]);
+  assert.equal(isExpired({ calculatedAt, validUntil: null }, 1e12), false);
 });
 
 test('kalan süre yukarı yuvarlanmaz', () => {

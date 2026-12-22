@@ -19,7 +19,7 @@ export type FormErrors = Partial<Record<keyof FormValues, FieldErrorKey>>;
 /** Yazılmış tutarı dilin kuralıyla okur: "1,250.50" veya "1.250,50" → 1250.5. Anlaşılmazsa tahmin etmez, null döner. */
 export function parseAmount(text: string, locale: Locale): number | null {
   const normalized = locale === 'tr' ? swapSeparators(text.trim()) : text.trim();
-  if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(normalized)) return null;
+  if (!/^(\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?$/.test(normalized)) return null;
   return Number(normalized.replaceAll(',', ''));
 }
 

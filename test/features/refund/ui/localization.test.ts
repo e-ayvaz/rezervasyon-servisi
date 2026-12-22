@@ -12,7 +12,7 @@ test('varsayılan dil İngilizcedir; kayıtlı Türkçe tercihi korunur, tanınm
 });
 
 const englishAmounts: [text: string, expected: number | null][] = [
-  ['1000', 1000], ['1,000', 1000], ['1,250.50', 1250.5], ['999.99', 999.99], ['1.250', 1.25],
+  ['1000', 1000], ['1,000', 1000], ['1,250.50', 1250.5], ['999.99', 999.99], ['1.250', 1.25], ['0,500', null], ['0.5', 0.5],
   ['999,99', null], ['1.000,50', null], ['1,00', null], ['-5', null], ['', null],
 ];
 for (const [text, expected] of englishAmounts) {

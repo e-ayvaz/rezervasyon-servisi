@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Button } from '../../../shared/ui/Button.tsx';
 import { FormField } from '../../../shared/ui/FormField.tsx';
 import { fareHint, taxHint } from './fieldHints.ts';
@@ -12,14 +13,22 @@ const CURRENCIES = [...COMMON_CURRENCIES, ...Intl.supportedValuesOf('currency').
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 const FARE_TYPES = ['promotional', 'full'] as const;
 
-type Props = Pick<ReturnType<typeof useRefundPreview>, 'form' | 'errors' | 'generalError' | 'isPending' | 'updateField' | 'calculate' | 'locale'>;
+type Props = Pick<ReturnType<typeof useRefundPreview>, 'form' | 'errors' | 'generalError' | 'rejectedCount' | 'isPending' | 'updateField' | 'calculate' | 'locale'>;
 
-export function RefundForm({ form, errors, generalError, isPending, updateField, calculate, locale }: Props) {
+export function RefundForm({ form, errors, generalError, rejectedCount, isPending, updateField, calculate, locale }: Props) {
   const messages = MESSAGES[locale];
   const currencyNames = new Intl.DisplayNames(locale, { type: 'currency' });
   const errorText = (field: keyof FormValues) => errors[field] && messages.fieldErrors[errors[field]];
+  const formElement = useRef<HTMLFormElement>(null);
+
+  // Ekran okuyucu, odaklanan alanla birlikte hata metnini de okur.
+  useEffect(() => {
+    if (rejectedCount > 0) formElement.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus();
+  }, [rejectedCount]);
+
   return (
     <form
+      ref={formElement}
       noValidate
       className="mt-8 space-y-5"
       onSubmit={(event) => {

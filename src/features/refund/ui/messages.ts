@@ -37,6 +37,8 @@ const en = {
   timeLeft: (duration: string) => `${duration} to departure.`,
   signsExplained: 'Signs show the share of the fare refunded.',
   lessThanAMinute: 'Less than 1 minute',
+  crashed: 'The page stopped working. Reload it to continue.',
+  reload: 'Reload page',
   now: 'Now',
   departure: 'Departure',
   onlyTaxes: 'Taxes only',
@@ -54,6 +56,7 @@ const en = {
     connection: 'The refund service could not be reached. Check your connection and try again.',
     rateLimited: 'Too many requests. Try again in a minute.',
     unauthorized: 'This app is not authorised to use the refund service.',
+    expired: 'The refund amount has changed because the departure is closer. Calculate again.',
     unexpected: 'The refund could not be calculated. Try again.',
   },
 };
@@ -99,6 +102,8 @@ const tr: Messages = {
   timeLeft: (duration) => `Kalkışa ${duration} var.`,
   signsExplained: 'Tabelalar ücretin iade edilen kısmını gösterir.',
   lessThanAMinute: '1 dakikadan az',
+  crashed: 'Sayfa çalışmayı durdurdu. Devam etmek için yeniden yükleyin.',
+  reload: 'Sayfayı yenile',
   now: 'Şimdi',
   departure: 'Kalkış',
   onlyTaxes: 'Yalnız vergiler',
@@ -116,6 +121,7 @@ const tr: Messages = {
     connection: 'Hesaplama servisine ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.',
     rateLimited: 'Çok fazla istek gönderildi. Bir dakika sonra yeniden deneyin.',
     unauthorized: 'Bu uygulamanın iade servisini kullanma yetkisi yok.',
+    expired: 'Kalkış yaklaştığı için iade tutarı değişti. Yeniden hesaplayın.',
     unexpected: 'İade hesaplanamadı. Yeniden deneyin.',
   },
 };
