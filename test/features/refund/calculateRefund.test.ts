@@ -68,6 +68,28 @@ test('yurt dışı kalkışta kademe, kalkış yerinin saatine göre belirlenir'
   assert.equal(refundTotal(promotional, now), 200);
 });
 
+// Yerel saatle tam 7 gün önce istenen iade. Avrupa 28 Mart 2027'de saati ileri, 31 Ekim 2027'de geri alır; Türkiye almaz.
+const clockChangeWeeks: [name: string, zone: string, departureLocal: string, now: string, hours: number, expected: number][] = [
+  ['İstanbul, Avrupa saati ileri alırken', 'Europe/Istanbul', '2027-03-30T10:00', '2027-03-23T07:00:00Z', 168, 1000],
+  ['İstanbul, Avrupa saati geri alırken', 'Europe/Istanbul', '2027-11-03T10:00', '2027-10-27T07:00:00Z', 168, 1000],
+  ['Londra, saat ileri alınırken bir saat eksik', 'Europe/London', '2027-03-30T10:00', '2027-03-23T10:00:00Z', 167, 700],
+  ['Londra, saat geri alınırken bir saat fazla', 'Europe/London', '2027-11-03T10:00', '2027-10-27T09:00:00Z', 169, 1000],
+];
+for (const [name, departureTimeZone, departureLocal, now, hours, expected] of clockChangeWeeks) {
+  test(`saat değişen haftada 7 gün, 168 saattir: ${name}`, () => {
+    const ticket = { ...promotional, departureLocal, departureTimeZone };
+    assert.equal(remainingHours(ticket, new Date(now)), hours);
+    assert.equal(refundTotal(ticket, new Date(now)), expected);
+  });
+}
+
+test('Türkiye saati yılın her ayında UTC+3', () => {
+  for (let month = 1; month <= 12; month++) {
+    const day = `2027-${String(month).padStart(2, '0')}-15`;
+    assert.equal(remainingHours({ ...promotional, departureLocal: `${day}T10:00` }, new Date(`${day}T07:00:00Z`)), 0, day);
+  }
+});
+
 test('kampanyalı bilette okunamayan kalkış saati sessizce hesaplanmaz', () => {
   assert.throws(() => refundTotal({ ...promotional, departureLocal: 'invalid' }, beforeDeparture(0)), RangeError);
 });
