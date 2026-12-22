@@ -1,9 +1,8 @@
-export type Bilet = { tur: 'tam' | 'kampanyali'; ucret: number; vergi: number; kalkisYerel: string };
+import type { Bilet } from './types/bilet.types.ts';
+import { kalanSaat } from './utils/zaman.ts';
 
-/** Kalan saat: kalkış yerel saatini Date ile okur. */
-export function kalanSaat(b: Bilet, simdi: Date): number {
-  return (new Date(b.kalkisYerel).getTime() - simdi.getTime()) / 36e5;
-}
+export type { Bilet };
+export { kalanSaat };
 
 export function iadeBedeli(b: Bilet, simdi: Date): number {
   if (b.tur === 'tam') return b.ucret + b.vergi;
