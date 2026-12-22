@@ -1,7 +1,7 @@
 # Testler
 
 - `npm test`: iade kuralı, 42 test. Paket kurulumu gerektirmez.
-- `npm run test:ui`: arayüz bileşenleri, 38 test (17'si snapshot). Önce `npm ci`. Bileşen bilerek değiştiyse `npm run test:ui -- -u` snapshot'ı yeniler; fark commit'lenmeden önce okunur.
+- `npm run test:ui`: arayüz bileşenleri, 37 test (16'sı snapshot). Önce `npm ci`. Bileşen bilerek değiştiyse `npm run test:ui -- -u` snapshot'ı yeniler; fark commit'lenmeden önce okunur.
 - `npm run test:all`: hepsi, 165 test.
 - `npm run check`: tip kontrolü, lint, bütün testler ve build.
 - PR açılınca aynı kontroller GitHub Actions'ta çalışır; her test klasörünün sonucu ayrı görünür.
@@ -41,7 +41,7 @@
 | UTC farkı: Türkiye ve atlanan saat | Kalkış saatinin hangi saate göre girildiğinin doğru gösterilmesi |
 | Eski arayüz (`src/iade.ts`): hazır testler, saat dilimi aktarımı, bilinmeyen tür | İngilizce modele geçişin dışarıdan görünen davranışı değiştirmemesi |
 | Yarım bırakılan istek 408 alır, 500 hatası loga yazılır, bozuk adres ortak zarfla döner, boş `HOST` ağa açılmaz | Servisin canlıda sessizce takılmaması ve açılmaması |
-| Güvenlik: eksik, yanlış ve yarım anahtar; istek sınırı; sahte IP başlığı; anahtarsız başlatma | Korumasız uç kalmaması ve sınırın aşılamaması |
+| Güvenlik: eksik, yanlış ve yarım anahtar; istek sınırı; sahte IP başlığı; anahtarsız başlatma; yerel anahtarın seçilmesi | Korumasız uç kalmaması ve sınırın aşılamaması |
 | Pist: kademe tarihleri ve geçerli kademe | Ekrandaki tarih ve oranın API yanıtıyla aynı olması |
 | Ortak istek kodu: GET, POST, DELETE, verisiz başarılı yanıt, API hatası, ağ hatası, JSON olmayan yanıt | Her serviste aynı hata davranışı; ekranın yanıtsız kalmaması |
 | Son geçerli an: o anda durur, 1 ms sonra silinir | Ekranda süresi geçmiş, yüksek tutar kalmaması |

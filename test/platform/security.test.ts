@@ -1,9 +1,13 @@
 import { once } from 'node:events';
+import { mkdtempSync } from 'node:fs';
 import { connect } from 'node:net';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readConfig } from '../../src/platform/config.ts';
+import { chooseLocalToken, saveLocalToken } from '../../src/platform/localToken.ts';
 import { buildApp } from '../../src/server/buildApp.ts';
 
 const apiToken = 'test-token-'.padEnd(32, 'x');
@@ -84,4 +88,13 @@ test('gövdesini göndermeyen istek süre dolunca 408 ile kapatılır', async ()
     socket.destroy();
     await app.close();
   }
+});
+
+test('yerel anahtar: elle verilen, sonra kayıtlı olan kullanılır; yoksa geçerli bir anahtar üretilir', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'token-')), 'token');
+  const created = chooseLocalToken({}, file);
+  assert.equal(readConfig({ API_TOKEN: created }).apiToken, created);
+  saveLocalToken(created, file);
+  assert.equal(chooseLocalToken({}, file), created);
+  assert.equal(chooseLocalToken({ API_TOKEN: apiToken }, file), apiToken);
 });

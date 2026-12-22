@@ -7,7 +7,7 @@
    *Şimdilik:* Modül yalnız yolcunun kendi isteğiyle yaptığı iadeyi hesaplıyor; iptal ve erteleme bu modüle gönderilmemeli.
 
 3. **Kalkıştan sonra veya no-show durumunda ne iade edilmeli?** Tabloda bu durum yok.
-   *Şimdilik:* Kampanyalı bilette yalnız vergiler, tam ücretli bilette tamamı iade ediliyor.
+   *Şimdilik:* Yalnız vergiler iade ediliyor. Örneğin 20.45'te kalkan uçuş için 20.48'de istenen iadede de vergiler geri ödeniyor.
 
 4. **Kural, daha önce satılmış kampanyalı biletlere de uygulanacak mı?** Bugüne kadar bu biletlerde yalnız vergiler iade ediliyordu. Yolcuya satışta bildirilen koşul farklı olabilir ve bilette satış tarihi yok.
    *Şimdilik:* Bütün kampanyalı biletlere uygulanıyor.

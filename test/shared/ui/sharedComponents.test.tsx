@@ -6,7 +6,6 @@ import { ErrorBoundary } from '../../../src/shared/ui/ErrorBoundary.tsx';
 import { ErrorMessage } from '../../../src/shared/ui/ErrorMessage.tsx';
 import { LocaleProvider, useLocale } from '../../../src/shared/ui/LocaleProvider.tsx';
 import { LocaleSwitch } from '../../../src/shared/ui/LocaleSwitch.tsx';
-import { RadioGroup } from '../../../src/shared/ui/RadioGroup.tsx';
 import { Select } from '../../../src/shared/ui/Select.tsx';
 import { SelectField } from '../../../src/shared/ui/SelectField.tsx';
 import { TextField, TextFieldWithUnit } from '../../../src/shared/ui/TextField.tsx';
@@ -19,7 +18,6 @@ const components = {
   'Button, kapalı': <Button disabled>Save</Button>,
   ErrorMessage: <ErrorMessage>Something failed</ErrorMessage>,
   LocaleSwitch: <LocaleSwitch locale="en" onChange={noop} />,
-  RadioGroup: <RadioGroup label="Unit" value="kg" options={units} onChange={noop} />,
   'Select, gruplu': <Select aria-label="Unit" value="kg" options={[units[0], { label: 'Other', options: [units[1]] }]} onChange={noop} />,
   SelectField: <SelectField label="Unit" value="kg" options={units} onChange={noop} />,
   'TextField, ipuçlu': <TextField label="Name" hint="As on the ticket" value="Ada" onChange={noop} />,
@@ -62,19 +60,11 @@ test('TextFieldWithUnit: değer ve birim ayrı bildirilir', async () => {
   expect([onChange.mock.calls, onUnitChange.mock.calls]).toEqual([[['7']], [['lb']]]);
 });
 
-test('RadioGroup ve SelectField: seçilen değeri bildirir', async () => {
-  const onRadio = vi.fn();
-  const onSelect = vi.fn();
-  render(
-    <>
-      <RadioGroup label="Unit" value="kg" options={units} onChange={onRadio} />
-      <SelectField label="List" value="kg" options={units} onChange={onSelect} />
-    </>,
-  );
-  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'kg' }).checked).toBe(true);
-  await userEvent.click(screen.getByRole('radio', { name: 'lb' }));
+test('SelectField: seçilen değeri bildirir', async () => {
+  const onChange = vi.fn();
+  render(<SelectField label="List" value="kg" options={units} onChange={onChange} />);
   await userEvent.selectOptions(screen.getByLabelText('List'), 'lb');
-  expect([onRadio.mock.calls, onSelect.mock.calls]).toEqual([[['lb']], [['lb']]]);
+  expect(onChange.mock.calls).toEqual([['lb']]);
 });
 
 test('ErrorBoundary: çöken ekranın yerine yedeği gösterir', () => {
