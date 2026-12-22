@@ -1,0 +1,85 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildApp } from '../../../../src/server/buildApp.ts';
+
+const apiToken = 'test-token-'.padEnd(32, 'x');
+const authorization = `Bearer ${apiToken}`;
+const app = buildApp({ apiToken, now: () => new Date('2027-03-05T07:00:00Z'), generateId: () => 'request-1' });
+const request = {
+  fareType: 'promotional', fare: 1000, tax: 200, currency: 'TRY',
+  departureLocal: '2027-03-10T10:00', departureTimeZone: 'Europe/Istanbul',
+};
+const sendRequest = (payload: object | string) =>
+  app.inject({ method: 'POST', url: '/v1/refund-preview', headers: { 'content-type': 'application/json', authorization }, payload });
+
+test('kampanyalı bilet, 5 gün kala: kırılım ve son geçerli an', async () => {
+  const response = await sendRequest(request);
+  assert.equal(response.statusCode, 200);
+  const { data } = response.json();
+  // Elle: 1000 × %50 + 200 = 700. Kalkış 07:00 UTC; 72 saat öncesi 7 Mart 07:00 UTC.
+  assert.deepEqual([data.fareRefund, data.taxRefund, data.total, data.remainingHours], [500, 200, 700, 120]);
+  assert.equal(data.validUntil, '2027-03-07T07:00:00.000Z');
+});
+
+test('son geçerli an kademeye dahildir, 1 ms sonrası değildir', async () => {
+  const instant = new Date('2027-03-07T07:00:00Z').getTime();
+  for (const [ms, expected] of [[instant, 700], [instant + 1, 200]] as const) {
+    const response = await buildApp({ apiToken, now: () => new Date(ms) }).inject({ method: 'POST', url: '/v1/refund-preview', headers: { authorization }, payload: request });
+    assert.equal(response.json().data.total, expected);
+  }
+});
+
+test('tutar yuvarlanmadan döner', async () => {
+  const response = await sendRequest({ ...request, fare: 999.99, tax: 0.1, currency: 'EUR', departureLocal: '2027-04-10T10:00' });
+  assert.equal(response.json().data.total, 800.092);
+});
+
+test('tam ücretli bilet: tamamı, süreye bağlı alanlar boş', async () => {
+  const { data } = (await sendRequest({ ...request, fareType: 'full' })).json();
+  assert.deepEqual([data.total, data.remainingHours, data.validUntil, data.tiers], [1200, null, null, []]);
+});
+
+test('yanıt biçimi değişmedi (snapshot)', async (t) => {
+  t.assert.snapshot((await sendRequest(request)).json());
+  t.assert.snapshot((await sendRequest({ ...request, currency: 'XYZ' })).json());
+});
+
+const rejectedRequests: [name: string, body: object, status: number, field: string][] = [
+  ['istemci saati gönderemez', { ...request, now: '2020-01-01T00:00:00Z' }, 400, 'now'],
+  ['istemci toplam gönderemez', { ...request, total: 5000 }, 400, 'total'],
+  ['metin tutar sayıya çevrilmez', { ...request, fare: '1000' }, 400, 'fare'],
+  ['negatif tutar', { ...request, tax: -1 }, 400, 'tax'],
+  ['bilinmeyen bilet türü', { ...request, fareType: 'student' }, 400, 'fareType'],
+  ['saat dilimi zorunlu', { ...request, departureTimeZone: undefined }, 400, 'departureTimeZone'],
+  ['geçersiz saat dilimi', { ...request, departureTimeZone: 'Mars/Olympus' }, 422, 'departureTimeZone'],
+  ['bilinmeyen para birimi', { ...request, currency: 'XYZ' }, 422, 'currency'],
+  ['olmayan tarih', { ...request, departureLocal: '2027-02-30T10:00' }, 422, 'departureLocal'],
+];
+for (const [name, body, status, field] of rejectedRequests) {
+  test(`reddedilir: ${name}`, async () => {
+    const response = await sendRequest(body);
+    assert.equal(response.statusCode, status);
+    assert.equal(response.json().success, false);
+    assert.equal(response.json().error.field, field);
+  });
+}
+
+test('bozuk JSON, büyük gövde ve olmayan uç ortak hata zarfıyla döner', async () => {
+  const malformed = await sendRequest('{');
+  const oversized = await sendRequest({ ...request, fareType: 'x'.repeat(5000) });
+  const missing = await app.inject({ url: '/v1/yok' });
+  assert.deepEqual([malformed.statusCode, oversized.statusCode, missing.statusCode], [400, 413, 404]);
+  for (const y of [malformed, oversized, missing]) assert.equal(y.json().success, false);
+});
+
+test('beklenmeyen hatanın ayrıntısı istemciye sızmaz', async () => {
+  let callCount = 0;
+  const failingApp = buildApp({ apiToken, now: () => { if (callCount++ === 0) throw new Error('gizli ayrıntı'); return new Date(0); } });
+  const response = await failingApp.inject({ method: 'POST', url: '/v1/refund-preview', headers: { authorization }, payload: request });
+  assert.equal(response.statusCode, 500);
+  assert.ok(!response.body.includes('gizli'));
+});
+
+test('iade yanıtı cache\'lenmez', async () => {
+  assert.equal((await sendRequest(request)).headers['cache-control'], 'no-store');
+});
