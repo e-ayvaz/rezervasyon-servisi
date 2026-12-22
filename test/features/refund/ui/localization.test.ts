@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REFUND_OPTIONS } from '../../../../src/features/refund/api/refundOptions.ts';
-import { toErrorKeys } from '../../../../src/features/refund/ui/errorKeys.ts';
+import { toErrorKeys } from '../../../../src/features/refund/logic/errorKeys.ts';
 import { departureTimeHint, fareHint, taxHint } from '../../../../src/features/refund/ui/fieldHints.ts';
 import { formatAmount, formatPercent } from '../../../../src/shared/extensions/amount.ts';
 import { formatInstant, formatShortInstant } from '../../../../src/shared/extensions/dateTime.ts';
 import { formatDuration } from '../../../../src/shared/extensions/duration.ts';
-import { formatThreshold } from '../../../../src/features/refund/ui/tierSchedule.ts';
+import { formatThreshold } from '../../../../src/features/refund/logic/tierSchedule.ts';
 import { MESSAGES } from '../../../../src/features/refund/ui/messages.ts';
-import { convertAmount, parseAmount, parseForm } from '../../../../src/features/refund/ui/parseForm.ts';
+import { convertAmount, parseAmount, parseForm } from '../../../../src/features/refund/logic/parseForm.ts';
 import type { ErrorCode } from '../../../../src/shared/core/apiResponse.ts';
 import { toLocale } from '../../../../src/shared/core/locale.ts';
 

@@ -4,7 +4,7 @@ import type { RefundPreview } from '../refund.contract.ts';
 import { formatAmount, formatPercent } from '../../../shared/extensions/amount.ts';
 import { formatInstant, formatUtcOffset } from '../../../shared/extensions/dateTime.ts';
 import { formatDuration } from '../../../shared/extensions/duration.ts';
-import { formatThreshold } from './tierSchedule.ts';
+import { formatThreshold } from '../logic/tierSchedule.ts';
 import { MESSAGES } from './messages.ts';
 import { Runway } from './Runway.tsx';
 import { TierTimeline } from './TierTimeline.tsx';

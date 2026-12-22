@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RefundOptions } from '../refund.contract.ts';
-import { toErrorKeys } from './errorKeys.ts';
-import type { GeneralErrorKey } from './messages.ts';
+import { toErrorKeys } from '../logic/errorKeys.ts';
+import type { GeneralErrorKey } from '../logic/errorKeys.ts';
 import { fetchRefundOptions } from './refund.api.ts';
 
 /** Form seçeneklerini sayfa açılırken bir kez alır; alınamazsa `retry` yeniden dener. */

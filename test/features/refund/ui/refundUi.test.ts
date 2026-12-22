@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { formatAmount, roundUp } from '../../../../src/shared/extensions/amount.ts';
 import { formatDuration } from '../../../../src/shared/extensions/duration.ts';
 import { REFUND_OPTIONS } from '../../../../src/features/refund/api/refundOptions.ts';
-import { isExpired } from '../../../../src/features/refund/ui/isExpired.ts';
-import { timelinePosition } from '../../../../src/features/refund/ui/timelinePosition.ts';
-import { changeField as changeFieldIn, defaultTax } from '../../../../src/features/refund/ui/taxDefaults.ts';
+import { isExpired } from '../../../../src/features/refund/logic/isExpired.ts';
+import { timelinePosition } from '../../../../src/features/refund/logic/timelinePosition.ts';
+import { changeField as changeFieldIn, defaultTax } from '../../../../src/features/refund/logic/taxDefaults.ts';
 import { departureTimeHint } from '../../../../src/features/refund/ui/fieldHints.ts';
-import { parseForm, parseAmount, taxAmount } from '../../../../src/features/refund/ui/parseForm.ts';
-import type { FormValues } from '../../../../src/features/refund/ui/parseForm.ts';
+import { parseForm, parseAmount, taxAmount } from '../../../../src/features/refund/logic/parseForm.ts';
+import type { FormValues } from '../../../../src/features/refund/logic/parseForm.ts';
 import { calculateTotal } from '../../../../src/shared/core/amount.ts';
 
 const locations = REFUND_OPTIONS.departureLocations;

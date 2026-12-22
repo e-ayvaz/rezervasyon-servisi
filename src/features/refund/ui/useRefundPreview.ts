@@ -3,13 +3,13 @@ import { useLocale } from '../../../shared/ui/LocaleProvider.tsx';
 import type { Locale } from '../../../shared/core/locale.ts';
 import type { RefundOptions, RefundPreview } from '../refund.contract.ts';
 import { fetchRefundPreview } from './refund.api.ts';
-import { toErrorKeys } from './errorKeys.ts';
-import type { GeneralErrorKey } from './messages.ts';
-import { convertAmount, parseForm } from './parseForm.ts';
-import type { FormValues, FormErrors } from './parseForm.ts';
-import { isExpired } from './isExpired.ts';
-import { changeField, initialValues } from './taxDefaults.ts';
-import { resolveTimeZone } from './departureLocations.ts';
+import { toErrorKeys } from '../logic/errorKeys.ts';
+import type { GeneralErrorKey } from '../logic/errorKeys.ts';
+import { convertAmount, parseForm } from '../logic/parseForm.ts';
+import type { FormValues, FormErrors } from '../logic/parseForm.ts';
+import { isExpired } from '../logic/isExpired.ts';
+import { changeField, initialValues } from '../logic/taxDefaults.ts';
+import { resolveTimeZone } from '../logic/departureLocations.ts';
 
 export type CalculatedRefund = { preview: RefundPreview; timeZone: string };
 

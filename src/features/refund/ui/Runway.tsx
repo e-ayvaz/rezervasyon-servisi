@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { lampColor, projectRunway } from './runwayProjection.ts';
+import { lampColor, projectRunway } from '../logic/runwayProjection.ts';
 
 const LAMPS_PER_SEGMENT = 8;
 const CENTER_LAMPS = LAMPS_PER_SEGMENT * 3;

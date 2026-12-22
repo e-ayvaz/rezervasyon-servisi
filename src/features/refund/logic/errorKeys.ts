@@ -1,6 +1,9 @@
 import type { ApiError, ErrorCode } from '../../../shared/core/apiResponse.ts';
-import type { FieldErrorKey, GeneralErrorKey } from './messages.ts';
 import type { FormErrors, FormValues } from './parseForm.ts';
+
+/** Hatalar metin değil anahtar olarak taşınır; metni ekran, seçili dilde `messages.ts`'ten yazar. */
+export type FieldErrorKey = 'amount' | 'percent' | 'departureMissing' | 'departureInvalid' | 'invalid';
+export type GeneralErrorKey = 'connection' | 'rateLimited' | 'unauthorized' | 'expired' | 'unexpected';
 
 const FORM_FIELDS: Record<string, keyof FormValues> = {
   fareType: 'fareType', fare: 'fare', tax: 'tax', currency: 'currency', departureLocal: 'departureLocal', departureTimeZone: 'departureLocation',

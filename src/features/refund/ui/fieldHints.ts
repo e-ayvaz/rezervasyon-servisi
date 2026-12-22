@@ -3,11 +3,11 @@ import { localToInstant } from '../../../shared/core/time.ts';
 import { formatAmount, formatPercent } from '../../../shared/extensions/amount.ts';
 import { formatUtcOffset } from '../../../shared/extensions/dateTime.ts';
 import type { DepartureLocation } from '../refund.contract.ts';
-import { defaultTaxPercent } from './departureLocations.ts';
+import { defaultTaxPercent } from '../logic/departureLocations.ts';
 import { MESSAGES } from './messages.ts';
-import { parseAmount, taxAmount } from './parseForm.ts';
-import type { FormValues } from './parseForm.ts';
-import { defaultTaxText } from './taxDefaults.ts';
+import { parseAmount, taxAmount } from '../logic/parseForm.ts';
+import type { FormValues } from '../logic/parseForm.ts';
+import { defaultTaxText } from '../logic/taxDefaults.ts';
 
 /** "1.250" İngilizcede 1,25, Türkçede 1250'dir; nasıl okunduğu gösterilir ki yanlış tutar fark edilsin. */
 function withReadAmount(hint: string, amount: number | null, currency: string, locale: Locale): string {

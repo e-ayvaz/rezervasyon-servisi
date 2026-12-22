@@ -2,7 +2,7 @@ import type { SelectGroup, SelectOption } from '../../../shared/ui/Select.tsx';
 import type { Locale } from '../../../shared/core/locale.ts';
 import type { DepartureLocation, RefundOptions } from '../refund.contract.ts';
 import { MESSAGES } from './messages.ts';
-import type { FormValues } from './parseForm.ts';
+import type { FormValues } from '../logic/parseForm.ts';
 
 export const fareTypeOptions = ({ fareTypes }: RefundOptions, locale: Locale): SelectOption<FormValues['fareType']>[] =>
   fareTypes.map((fareType) => ({ value: fareType, label: MESSAGES[locale].fareTypes[fareType] }));

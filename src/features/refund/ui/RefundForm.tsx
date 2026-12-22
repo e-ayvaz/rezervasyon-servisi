@@ -5,11 +5,11 @@ import { RadioGroup } from '../../../shared/ui/RadioGroup.tsx';
 import { SelectField } from '../../../shared/ui/SelectField.tsx';
 import { TextField, TextFieldWithUnit } from '../../../shared/ui/TextField.tsx';
 import type { RefundOptions } from '../refund.contract.ts';
-import { resolveTimeZone } from './departureLocations.ts';
+import { resolveTimeZone } from '../logic/departureLocations.ts';
 import { departureTimeHint, fareHint, taxHint } from './fieldHints.ts';
 import { currencyOptions, departureLocationOptions, fareTypeOptions, taxModeOptions } from './formOptions.ts';
 import { MESSAGES } from './messages.ts';
-import type { FormValues } from './parseForm.ts';
+import type { FormValues } from '../logic/parseForm.ts';
 import type { useRefundPreview } from './useRefundPreview.ts';
 
 const TWO_COLUMNS = 'grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]';
