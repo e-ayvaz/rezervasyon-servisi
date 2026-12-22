@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
 import type { RefundPreview } from '../refund.contract.ts';
-import { formatInstant, formatThreshold, formatDuration, formatAmount, formatPercent, formatUtcOffset } from './format.ts';
+import { formatAmount, formatPercent } from '../../../shared/extensions/amount.ts';
+import { formatInstant, formatUtcOffset } from '../../../shared/extensions/dateTime.ts';
+import { formatDuration } from '../../../shared/extensions/duration.ts';
+import { formatThreshold } from './tierSchedule.ts';
 import { MESSAGES } from './messages.ts';
 import { Runway } from './Runway.tsx';
 import { TierTimeline } from './TierTimeline.tsx';
@@ -75,7 +78,7 @@ function ResultDetails({ preview, timeZone, locale }: CalculatedRefund & { local
         </div>
       </div>
       <h3 className="mt-6 mb-5 text-lg leading-snug sm:mt-8 sm:mb-7">
-        {preview.remainingHours !== null && preview.remainingHours > 0 && <span className="font-bold">{messages.timeLeft(formatDuration(preview.remainingHours, locale))} </span>}
+        {preview.remainingHours !== null && preview.remainingHours > 0 && <span className="font-bold">{messages.timeLeft(formatDuration(preview.remainingHours, locale, messages.lessThanAMinute))} </span>}
         {preview.remainingHours !== null && <span className="text-dusk-muted">{messages.signsExplained}</span>}
       </h3>
       <TierTimeline preview={preview} timeZone={timeZone} locale={locale} />

@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDuration, formatAmount } from '../../../../src/features/refund/ui/format.ts';
+import { formatAmount, roundUp } from '../../../../src/shared/extensions/amount.ts';
+import { formatDuration } from '../../../../src/shared/extensions/duration.ts';
 import { isExpired } from '../../../../src/features/refund/ui/isExpired.ts';
 import { timelinePosition } from '../../../../src/features/refund/ui/timelinePosition.ts';
 import { changeField, defaultTax } from '../../../../src/features/refund/ui/taxDefaults.ts';
-import { departureTimeHint } from '../../../../src/features/refund/ui/format.ts';
+import { departureTimeHint } from '../../../../src/features/refund/ui/fieldHints.ts';
 import { parseForm, parseAmount, taxAmount } from '../../../../src/features/refund/ui/parseForm.ts';
-import { roundUp } from '../../../../src/features/refund/ui/roundUp.ts';
 import { calculateTotal } from '../../../../src/shared/core/amount.ts';
 
 const parseCases: [text: string, expected: number | null][] = [
@@ -53,9 +53,9 @@ test('sonuç, son geçerli anda durur, 1 ms sonra silinir; süresiz sonuç hiç 
 });
 
 test('kalan süre yukarı yuvarlanmaz', () => {
-  assert.equal(formatDuration(71.999, 'tr'), '2 gün 23 saat');
-  assert.equal(formatDuration(120, 'tr'), '5 gün');
-  assert.equal(formatDuration(0.001, 'tr'), '1 dakikadan az');
+  assert.equal(formatDuration(71.999, 'tr', '1 dakikadan az'), '2 gün 23 saat');
+  assert.equal(formatDuration(120, 'tr', '1 dakikadan az'), '5 gün');
+  assert.equal(formatDuration(0.001, 'tr', '1 dakikadan az'), '1 dakikadan az');
 });
 
 test('şu anın çizgideki yeri kademe sınırlarıyla örtüşür', () => {

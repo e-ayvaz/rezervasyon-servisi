@@ -1,4 +1,4 @@
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
 
 const en = {
   title: 'Ticket refund calculator',

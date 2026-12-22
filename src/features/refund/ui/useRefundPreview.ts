@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../../../shared/ui/LocaleProvider.tsx';
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
 import type { RefundPreview } from '../refund.contract.ts';
 import { fetchRefundPreview } from './refund.api.ts';
 import { toErrorKeys } from './errorKeys.ts';

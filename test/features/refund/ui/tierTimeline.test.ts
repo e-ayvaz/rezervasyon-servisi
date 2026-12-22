@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RefundPreview } from '../../../../src/features/refund/refund.contract.ts';
-import { formatShortInstant } from '../../../../src/features/refund/ui/format.ts';
+import { formatShortInstant } from '../../../../src/shared/extensions/dateTime.ts';
 import { lampColor, projectRunway } from '../../../../src/features/refund/ui/runwayProjection.ts';
 import { scheduleTiers } from '../../../../src/features/refund/ui/tierSchedule.ts';
 

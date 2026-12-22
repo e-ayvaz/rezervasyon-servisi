@@ -1,12 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { toErrorKeys } from '../../../../src/features/refund/ui/errorKeys.ts';
-import { fareHint, taxHint } from '../../../../src/features/refund/ui/fieldHints.ts';
-import { departureTimeHint, formatAmount, formatDuration, formatInstant, formatPercent, formatShortInstant, formatThreshold } from '../../../../src/features/refund/ui/format.ts';
+import { departureTimeHint, fareHint, taxHint } from '../../../../src/features/refund/ui/fieldHints.ts';
+import { formatAmount, formatPercent } from '../../../../src/shared/extensions/amount.ts';
+import { formatInstant, formatShortInstant } from '../../../../src/shared/extensions/dateTime.ts';
+import { formatDuration } from '../../../../src/shared/extensions/duration.ts';
+import { formatThreshold } from '../../../../src/features/refund/ui/tierSchedule.ts';
 import { MESSAGES } from '../../../../src/features/refund/ui/messages.ts';
 import { convertAmount, parseAmount, parseForm } from '../../../../src/features/refund/ui/parseForm.ts';
 import type { ErrorCode } from '../../../../src/shared/core/apiResponse.ts';
-import { toLocale } from '../../../../src/shared/ui/locale.ts';
+import { toLocale } from '../../../../src/shared/core/locale.ts';
 
 test('varsayılan dil İngilizcedir; kayıtlı Türkçe tercihi korunur, tanınmayan değer yok sayılır', () => {
   assert.deepEqual([null, 'tr', 'en', 'de', ''].map(toLocale), ['en', 'tr', 'en', 'en', 'en']);
@@ -40,7 +43,7 @@ test('tutarın nasıl okunduğu ipucunda görünür', () => {
 test('İngilizce yazım: tutar, yüzde, süre ve tarih', () => {
   assert.equal(formatAmount(699.995, 'EUR', 'en'), '€700.00');
   assert.deepEqual([formatPercent(80, 'en'), formatPercent(80, 'tr')], ['80%', '%80']);
-  assert.deepEqual([formatDuration(25, 'en'), formatDuration(71.999, 'en'), formatDuration(0.001, 'en')], ['1 day 1 hour', '2 days 23 hours', 'Less than 1 minute']);
+  assert.deepEqual([formatDuration(25, 'en', 'Less than 1 minute'), formatDuration(71.999, 'en', 'Less than 1 minute'), formatDuration(0.001, 'en', 'Less than 1 minute')], ['1 day 1 hour', '2 days 23 hours', 'Less than 1 minute']);
   assert.deepEqual([formatThreshold(168, 'en'), formatThreshold(72, 'en'), formatThreshold(72, 'tr')], ['7 days', '72 hours', '72 saat']);
   assert.match(formatInstant('2026-12-24T16:28:00Z', 'Europe/Istanbul', 'en'), /^24 December 2026.*19:28$/);
   assert.match(formatShortInstant('2027-01-03T07:00:00Z', 'Europe/Istanbul', 'en'), /^3 Jan.*10:00$/);

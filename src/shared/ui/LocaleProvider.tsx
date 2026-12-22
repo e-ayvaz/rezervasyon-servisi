@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { DEFAULT_LOCALE, toLocale } from './locale.ts';
-import type { Locale } from './locale.ts';
+import { DEFAULT_LOCALE, toLocale } from '../core/locale.ts';
+import type { Locale } from '../core/locale.ts';
 
 const STORAGE_KEY = 'locale';
 const LocaleContext = createContext<{ locale: Locale; setLocale: (locale: Locale) => void }>({ locale: DEFAULT_LOCALE, setLocale: () => {} });

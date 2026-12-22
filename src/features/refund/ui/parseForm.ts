@@ -1,9 +1,9 @@
 import { calculateTotal } from '../../../shared/core/amount.ts';
 import type { RefundPreviewRequest } from '../refund.contract.ts';
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
 import { resolveTimeZone } from './departureLocations.ts';
 import type { FieldErrorKey } from './messages.ts';
-import { roundUp } from './roundUp.ts';
+import { roundUp } from '../../../shared/extensions/amount.ts';
 
 export type FormValues = {
   fareType: RefundPreviewRequest['fareType'];
