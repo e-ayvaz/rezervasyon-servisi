@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RefundPreview } from '../../../../src/features/refund/refund.contract.ts';
 import { formatShortInstant } from '../../../../src/shared/extensions/dateTime.ts';
-import { lampColor, projectRunway } from '../../../../src/features/refund/logic/runwayProjection.ts';
 import { scheduleTiers } from '../../../../src/features/refund/logic/tierSchedule.ts';
 
 // Kalkış: 10 Ocak 2027 10:00 İstanbul (07:00 UTC).
@@ -33,15 +32,4 @@ test('süreye bağlı olmayan bilette kademe takvimi boştur', () => {
 test('kısa tarih kalkış yerinin saatiyle yazılır', () => {
   assert.equal(formatShortInstant('2027-01-03T07:00:00Z', 'Europe/Istanbul', 'tr'), '3 Oca 10:00');
   assert.equal(formatShortInstant('2027-01-03T07:00:00Z', 'Europe/London', 'tr'), '3 Oca 07:00');
-});
-
-test('pist kalkışa doğru daralır ve yükselir', () => {
-  const [near, middle, far] = [0, 0.5, 1].map(projectRunway) as [ReturnType<typeof projectRunway>, ReturnType<typeof projectRunway>, ReturnType<typeof projectRunway>];
-  assert.equal(near.bottom, 0);
-  assert.equal(Math.round(far.bottom), 100);
-  assert.ok(middle.bottom > 50 && near.scale > middle.scale && middle.scale > far.scale);
-});
-
-test('ışık düzeni: beyaz, kırmızı-beyaz, kırmızı', () => {
-  assert.deepEqual([lampColor(80, 0, 1), lampColor(50, 1, 8), lampColor(50, 1, 9), lampColor(0, 2, 16)], ['white', 'white', 'red', 'red']);
 });

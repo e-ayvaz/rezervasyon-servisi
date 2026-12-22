@@ -5,9 +5,9 @@ import { RadioGroup } from '../../../shared/ui/RadioGroup.tsx';
 import { SelectField } from '../../../shared/ui/SelectField.tsx';
 import { TextField, TextFieldWithUnit } from '../../../shared/ui/TextField.tsx';
 import type { RefundOptions } from '../refund.contract.ts';
-import { resolveTimeZone } from '../logic/departureLocations.ts';
-import { departureTimeHint, fareHint, taxHint } from './fieldHints.ts';
-import { currencyOptions, departureLocationOptions, fareTypeOptions, taxModeOptions } from './formOptions.ts';
+import { timeZoneOf } from '../logic/departureLocations.ts';
+import { departureTimeHint, priceHint, taxHint } from './fieldHints.ts';
+import { departureLocationOptions, fareTypeOptions, taxModeOptions } from './formOptions.ts';
 import { MESSAGES } from './messages.ts';
 import type { FormValues } from '../logic/parseForm.ts';
 import type { useRefundPreview } from './useRefundPreview.ts';
@@ -44,7 +44,7 @@ export function RefundForm({ form, errors, generalError, rejectedCount, isPendin
     >
       <RadioGroup label={messages.fareType} options={fareTypeOptions(options, locale)} value={form.fareType} onChange={(value) => updateField('fareType', value)} />
       <div className={TWO_COLUMNS}>
-        <TextField label={messages.fare} hint={fareHint(form, locale)} inputMode="decimal" autoComplete="off" {...bind('fare')} />
+        <TextField label={messages.price} hint={priceHint(form, locale)} inputMode="decimal" autoComplete="off" {...bind('price')} />
         <TextFieldWithUnit
           label={messages.tax}
           hint={taxHint(form, options.departureLocations, locale)}
@@ -57,10 +57,10 @@ export function RefundForm({ form, errors, generalError, rejectedCount, isPendin
           onUnitChange={(value) => updateField('taxMode', value)}
         />
       </div>
-      <SelectField label={messages.currency} options={currencyOptions(options, locale)} {...bind('currency')} />
+      <SelectField label={messages.departureLocation} options={departureLocationOptions(options, locale)} {...bind('departureLocation')} />
       <div className={TWO_COLUMNS}>
-        <SelectField label={messages.departureLocation} options={departureLocationOptions(options, locale)} {...bind('departureLocation')} />
-        <TextField label={messages.departureTime} hint={departureTimeHint(form.departureLocal, resolveTimeZone(form.departureLocation, options.departureLocations), locale)} type="datetime-local" {...bind('departureLocal')} />
+        <TextField label={messages.departureDate} type="date" {...bind('departureDate')} />
+        <TextField label={messages.departureTime} hint={departureTimeHint(form, timeZoneOf(form.departureLocation, options.departureLocations), locale)} type="time" {...bind('departureTime')} />
       </div>
       {generalError && <ErrorMessage>{messages.generalErrors[generalError]}</ErrorMessage>}
       <Button type="submit" disabled={isPending}>

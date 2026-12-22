@@ -7,14 +7,14 @@ import { defaultTaxPercent } from '../logic/departureLocations.ts';
 import { MESSAGES } from './messages.ts';
 import { parseAmount, taxAmount } from '../logic/parseForm.ts';
 import type { FormValues } from '../logic/parseForm.ts';
-import { defaultTaxText } from '../logic/taxDefaults.ts';
+import { defaultTaxText } from '../logic/formDefaults.ts';
 
 /** "1.250" İngilizcede 1,25, Türkçede 1250'dir; nasıl okunduğu gösterilir ki yanlış tutar fark edilsin. */
 function withReadAmount(hint: string, amount: number | null, currency: string, locale: Locale): string {
   return amount === null ? hint : `${formatAmount(amount, currency, locale)}. ${hint}`;
 }
 
-export const fareHint = (form: FormValues, locale: Locale) => withReadAmount(MESSAGES[locale].fareHint, parseAmount(form.fare, locale), form.currency, locale);
+export const priceHint = (form: FormValues, locale: Locale) => withReadAmount(MESSAGES[locale].priceHint, parseAmount(form.price, locale), form.currency, locale);
 
 export function taxHint(form: FormValues, locations: readonly DepartureLocation[], locale: Locale): string {
   const messages = MESSAGES[locale];
@@ -25,12 +25,12 @@ export function taxHint(form: FormValues, locations: readonly DepartureLocation[
   return suggestedPercent === null ? messages.taxPercentHint : messages.domesticVatHint(formatPercent(suggestedPercent, locale));
 }
 
-/** Kalkış saatinin hangi saate göre girildiği; tarih seçilince UTC farkı da görünür. */
-export function departureTimeHint(departureLocal: string, timeZone: string, locale: Locale): string {
+/** Kalkış saatinin hangi saate göre girildiği; tarih ve saat doluysa UTC farkı da görünür. */
+export function departureTimeHint({ departureDate, departureTime }: Pick<FormValues, 'departureDate' | 'departureTime'>, timeZone: string, locale: Locale): string {
   const hint = MESSAGES[locale].departureTimeHint;
-  if (!departureLocal) return hint;
+  if (!departureDate || !departureTime) return hint;
   try {
-    return `${hint} (${formatUtcOffset(new Date(localToInstant(departureLocal, timeZone)), timeZone)})`;
+    return `${hint} (${formatUtcOffset(new Date(localToInstant(`${departureDate}T${departureTime}`, timeZone)), timeZone)})`;
   } catch {
     // Saat ileri alınırken atlanan saat: hatayı hesaplama sırasında API bildirir.
     return hint;

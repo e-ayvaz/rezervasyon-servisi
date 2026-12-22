@@ -1,6 +1,7 @@
 import type { Locale } from '../../../shared/core/locale.ts';
+import { formatLocal } from '../../../shared/core/time.ts';
 import type { DepartureLocation, RefundOptions } from '../refund.contract.ts';
-import { defaultTaxPercent } from './departureLocations.ts';
+import { defaultTaxPercent, timeZoneOf } from './departureLocations.ts';
 import { convertAmount } from './parseForm.ts';
 import type { FormValues } from './parseForm.ts';
 
@@ -16,8 +17,10 @@ export function defaultTax(departureLocation: string, locations: readonly Depart
   return { taxMode: tax ? 'percent' : 'amount', tax };
 }
 
-export function initialValues({ defaults, departureLocations }: RefundOptions, locale: Locale): FormValues {
-  return { ...defaults, fare: '', ...defaultTax(defaults.departureLocation, departureLocations, locale), departureLocal: '' };
+/** Tarih ve saat, formun açıldığı anın kalkış yerindeki karşılığıyla gelir. */
+export function initialValues({ defaults, departureLocations }: RefundOptions, locale: Locale, openedAt: number): FormValues {
+  const local = formatLocal(openedAt, timeZoneOf(defaults.departureLocation, departureLocations) || 'UTC');
+  return { ...defaults, price: '', ...defaultTax(defaults.departureLocation, departureLocations, locale), departureDate: local.slice(0, 10), departureTime: local.slice(11, 16) };
 }
 
 /** Alanı değiştirir ve vergi varsayılanını günceller. Kullanıcının yazdığı vergiye dokunmaz. */

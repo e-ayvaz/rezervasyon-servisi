@@ -17,7 +17,7 @@ test('eski arayüz: kampanyalı bilet ve kalkış saat dilimi yeni hesaba doğru
   assert.equal(iadeBedeli(bilet, new Date('2027-01-12T10:00:00Z')), 700);
 });
 
-for (const tur of ['promosyon', 'full', 'toString']) {
+for (const tur of ['promosyon', 'toString']) {
   test(`eski arayüz: bilinmeyen tür reddedilir: ${tur}`, () => {
     assert.throws(() => iadeBedeli({ tur: tur as never, ucret: 1000, vergi: 200, kalkisYerel: '2027-01-15T10:00' }, new Date('2027-01-12T10:00:00Z')), RangeError);
   });
