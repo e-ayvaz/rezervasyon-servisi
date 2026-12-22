@@ -30,6 +30,7 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | Saat yalnız sunucudan gelir; istekteki fazla alan reddedilir | İstemci saati veya toplamı gönderip kademeyi değiştirememeli |
 | Tutar en fazla 10¹² olabilir; kalkış saati ve saat dilimi tam ücretli bilette de denetlenir | Dev tutar toplamı sonsuza taşırıp `null` döndürüyordu; tutarı etkilemese de bozuk tarih kabul edilmemeli |
 | Metin tutar sayıya çevrilmez | Fastify varsayılanı `"1000"`i kabul eder; tutarda tahmin istemiyorum |
+| Hata kodları servise özel değildir (`INPUT_INVALID`); ekranın istek kodu ortaktır (`postJson.ts`) | Yeni bir servis güvenliği, hata yönetimini ve istek kodunu hazır alır; kendi kuralını ve ucunu yazıp `buildApp.ts`'e bir satır ekler |
 | Yanıt cache'lenmez (`no-store`) | Tutar zamana bağlı; eski yanıt yanlış kademe gösterebilir |
 | Yanıtta kırılım ve son geçerli an var | Yolcuya tutarın nedeni ve ne zaman düşeceği söylenebilir |
 | UTC farkı kullanıcıya sorulmaz; kalkış yeri ve tarihten bulunup gösterilir | Bilette yerel saat yazar. Fark yaz saatiyle değişir (Londra kışın UTC+0, yazın UTC+1); elle seçtirmek yanlış kademeye yol açabilir |
