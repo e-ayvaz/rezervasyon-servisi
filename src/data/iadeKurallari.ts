@@ -1,6 +1,7 @@
-/** README: kalkış saatleri Türkiye yerel saatindedir (UTC+3). */
-export const KALKIS_UTC_FARKI = '+03:00';
+/** Bilette saat dilimi yoksa kalkış Türkiye'den sayılır (README: UTC+3). */
+export const VARSAYILAN_SAAT_DILIMI = 'Europe/Istanbul';
 
+/** `ucretYuzdesi` tam sayıdır. */
 export type IadeKademesi = { enAzKalanSaat: number; ucretYuzdesi: number };
 
 /** Kampanyalı biletin iade kademeleri; en uzun süreden kısaya. Hiçbirine girmeyen bilette yalnız vergiler iade edilir. */

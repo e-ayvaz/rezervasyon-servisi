@@ -1,11 +1,10 @@
 import { KAMPANYALI_IADE_KADEMELERI } from './data/iadeKurallari.ts';
 import type { Bilet } from './types/bilet.types.ts';
+import { yuzdeliToplam } from './utils/tutar.ts';
 import { kalanSaat } from './utils/zaman.ts';
 
 export type { Bilet };
 export { kalanSaat };
-
-const kurus = (tutar: number) => Math.round(tutar * 100);
 
 function biletiDogrula(b: Bilet): void {
   if (b.tur !== 'tam' && b.tur !== 'kampanyali') throw new RangeError(`Bilinmeyen bilet türü: "${b.tur}"`);
@@ -14,11 +13,11 @@ function biletiDogrula(b: Bilet): void {
   }
 }
 
-/** İade edilecek tutar (TL). `simdi`: yolcunun iade talebinin alındığı an. */
+/** İade edilecek tutar, biletin para biriminde ve yuvarlanmadan. `simdi`: yolcunun iade talebinin alındığı an. */
 export function iadeBedeli(b: Bilet, simdi: Date): number {
   biletiDogrula(b);
-  if (b.tur === 'tam') return b.ucret + b.vergi;
+  if (b.tur === 'tam') return yuzdeliToplam(b.ucret, 100, b.vergi);
   const kalan = kalanSaat(b, simdi);
   const yuzde = KAMPANYALI_IADE_KADEMELERI.find((k) => kalan >= k.enAzKalanSaat)?.ucretYuzdesi ?? 0;
-  return (Math.round((kurus(b.ucret) * yuzde) / 100) + kurus(b.vergi)) / 100;
+  return yuzdeliToplam(b.ucret, yuzde, b.vergi);
 }

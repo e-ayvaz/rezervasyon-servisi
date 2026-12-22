@@ -42,11 +42,28 @@ for (const [ad, kalanMs, beklenen] of kademeler) {
   });
 }
 
-test('iade kuruşa yuvarlanır, yarım kuruş yukarı', () => {
-  const yediGunKala = kalkistanOnce(168 * SAAT);
-  const ucGunKala = kalkistanOnce(72 * SAAT);
-  assert.equal(iadeBedeli({ ...kampanyali, ucret: 999.99, vergi: 0.1 }, yediGunKala), 800.09); // 799,992 → 799,99
-  assert.equal(iadeBedeli({ ...kampanyali, ucret: 0.29, vergi: 0 }, ucGunKala), 0.15); // 0,145 → 0,15
+// Beklenen değerler elle hesaplandı. Tutarlar para biriminden bağımsızdır; ad yalnız örnektir.
+const tutarlar: [ad: string, tur: Bilet['tur'], kalanGun: number, ucret: number, vergi: number, beklenen: number][] = [
+  ['TRY, kuruş altı yuvarlanmaz', 'kampanyali', 7, 999.99, 0.1, 800.092],
+  ['EUR, yarım sent yuvarlanmaz', 'kampanyali', 3, 0.29, 0, 0.145],
+  ['KWD, üç ondalık basamak', 'kampanyali', 7, 45.125, 1.005, 37.105],
+  ['JPY, ondalıksız', 'kampanyali', 3, 45001, 3000, 25500.5],
+  ['tam bilette ondalık sayı hatası yok', 'tam', 7, 0.1, 0.2, 0.3],
+  ['kampanyalıda ondalık sayı hatası yok', 'kampanyali', 7, 0.7, 0.1, 0.66],
+  ['çok küçük tutar', 'tam', 7, 1e-7, 0, 1e-7],
+  ['çok büyük tutar', 'kampanyali', 3, 1e21, 0, 5e20],
+];
+for (const [ad, tur, kalanGun, ucret, vergi, beklenen] of tutarlar) {
+  test(`tutar yuvarlanmadan hesaplanır: ${ad}`, () => {
+    assert.equal(iadeBedeli({ ...kampanyali, tur, ucret, vergi }, kalkistanOnce(kalanGun * 24 * SAAT)), beklenen);
+  });
+}
+
+test('yurt dışı kalkışta kademe, kalkış yerinin saatine göre belirlenir', () => {
+  // Londra 10:00 (kışın UTC+0) = 10:00 UTC. Şimdi tam 72 saat önce; Türkiye saati sanılsaydı 69 saat çıkardı.
+  const simdi = new Date('2027-03-07T10:00:00Z');
+  assert.equal(iadeBedeli({ ...kampanyali, kalkisSaatDilimi: 'Europe/London' }, simdi), 700);
+  assert.equal(iadeBedeli(kampanyali, simdi), 200);
 });
 
 test('kampanyalı bilette okunamayan kalkış saati sessizce hesaplanmaz', () => {
