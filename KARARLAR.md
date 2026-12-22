@@ -34,4 +34,4 @@
 - `main`: teslim alınan orijinal hal. Paket git geçmişi olmadan geldiği için ilk commit budur.
 - `develop`: geliştirme. `feature/kampanyali-iade` buradan açıldı ve buraya birleştirildi.
 - `develop` onaylanınca `main`'e birleştirilir.
-- Hata düzeltmesi, yeni kural ve dokümanlar ayrı commit'lerdedir; testler her commit'te geçer.
+- Hata düzeltmesi, yeni kural ve dokümanlar ayrı commit'lerdedir. Testler saat dilimi düzeltmesinden (`fix`) itibaren her commit'te geçer; önceki iki commit'te hazır gelen hata görünür.
