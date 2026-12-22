@@ -14,7 +14,8 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
   // Değer hata mesajına yazılmaz; loglara sızmasın.
   if (apiToken.length < MIN_TOKEN_LENGTH) throw new Error(`API_TOKEN en az ${MIN_TOKEN_LENGTH} karakter olmalı`);
   return {
-    host: env.HOST ?? '127.0.0.1',
+    // Boş HOST da varsayılana döner; yoksa Node bütün ağ arayüzlerini dinler.
+    host: env.HOST || '127.0.0.1',
     port: readInteger(env, 'PORT', 5030, 65535),
     apiToken,
     rateLimitPerMinute: readInteger(env, 'RATE_LIMIT_PER_MINUTE', 60, 1_000_000),

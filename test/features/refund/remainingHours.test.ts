@@ -56,7 +56,7 @@ test('yaz saatine geçişte atlanan saat reddedilir', () => {
   assert.throws(() => remainingHours(ticket('2027-03-28T02:30:00', 'Europe/Berlin'), now), RangeError);
 });
 
-for (const zone of ['', 'Mars/Olympus', null as unknown as string]) {
+for (const zone of ['', 'Mars/Olympus', '+05:00', '-03:00', null as unknown as string]) {
   test(`geçersiz saat dilimi reddedilir: ${JSON.stringify(zone)}`, () => {
     assert.throws(() => remainingHours(ticket('2027-03-10T02:30:00', zone), now), RangeError);
   });

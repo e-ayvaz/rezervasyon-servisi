@@ -8,7 +8,7 @@
     "test:all": "node --experimental-strip-types --test \"test/**/*.test.ts\" && npm run test:ui",
     "api": "node --experimental-strip-types src/server/main.ts",
     "web": "vite",
-    "dev": "export API_TOKEN=\"${API_TOKEN:-$(node -p 'crypto.randomUUID()')}\"; PORT=5030 npm run api & npm run web",
+    "dev": "export API_TOKEN=\"${API_TOKEN:-$(node -p 'crypto.randomUUID()')}\"; PORT=5030 node --experimental-strip-types src/server/main.ts & API=$!; vite <&0 & WEB=$!; trap 'kill $API $WEB 2>/dev/null' EXIT; trap exit INT TERM; wait $WEB",
     "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.web.json",
     "lint": "oxlint src test",
     "build": "vite build",

@@ -9,6 +9,8 @@ function formatLocal(instant: number, timeZone: string): string {
 }
 
 function isValidTimeZone(timeZone: string): boolean {
+  // Intl "+05:00" gibi sabit farkı da kabul eder; sabit fark yaz saatini izlemez.
+  if (/^[+-]/.test(timeZone)) return false;
   try {
     new Intl.DateTimeFormat('tr', { timeZone });
     return true;

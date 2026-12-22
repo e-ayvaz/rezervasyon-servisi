@@ -63,6 +63,10 @@ const rejectedRequests: [name: string, body: object, status: number, field: stri
   ['metin tutar sayıya çevrilmez', { ...request, fare: '1000' }, 400, 'fare'],
   ['negatif tutar', { ...request, tax: -1 }, 400, 'tax'],
   ['bilinmeyen bilet türü', { ...request, fareType: 'student' }, 400, 'fareType'],
+  ['sabit UTC farkı saat dilimi değildir', { ...request, departureTimeZone: '+05:00' }, 422, 'departureTimeZone'],
+  ['vergi zorunlu', { ...request, tax: undefined }, 400, 'tax'],
+  ['para birimi zorunlu', { ...request, currency: undefined }, 400, 'currency'],
+  ['üst sınırı aşan ücret', { ...request, fare: 1e12 + 1 }, 400, 'fare'],
   ['saat dilimi zorunlu', { ...request, departureTimeZone: undefined }, 400, 'departureTimeZone'],
   ['geçersiz saat dilimi', { ...request, departureTimeZone: 'Mars/Olympus' }, 422, 'departureTimeZone'],
   ['bilinmeyen para birimi', { ...request, currency: 'XYZ' }, 422, 'currency'],
@@ -81,24 +85,29 @@ for (const [name, body, status, field] of rejectedRequests) {
   });
 }
 
-test('bozuk JSON, büyük gövde ve olmayan uç ortak hata zarfıyla döner', async () => {
+test('bozuk JSON, bozuk adres, büyük gövde ve olmayan uç ortak hata zarfıyla döner', async () => {
   const malformed = await sendRequest('{');
   const oversized = await sendRequest({ ...request, fareType: 'x'.repeat(5000) });
   const missing = await app.inject({ url: '/v1/yok' });
+  const badUrl = await app.inject({ url: '/v1/%zz' });
+  assert.deepEqual([badUrl.statusCode, badUrl.json().error.code], [400, 'REQUEST_INVALID']);
   assert.deepEqual([malformed.statusCode, oversized.statusCode, missing.statusCode], [400, 413, 404]);
-  for (const y of [malformed, oversized, missing]) assert.equal(y.json().success, false);
+  for (const y of [malformed, badUrl, oversized, missing]) assert.equal(y.json().success, false);
 });
 
-test('beklenmeyen hatanın ayrıntısı istemciye sızmaz', async () => {
+test('beklenmeyen hatanın ayrıntısı istemciye sızmaz, loga yazılır', async () => {
   let callCount = 0;
-  const failingApp = buildApp({ apiToken, now: () => { if (callCount++ === 0) throw new Error('gizli ayrıntı'); return new Date(0); } });
+  let logged = '';
+  const failingApp = buildApp({ apiToken, now: () => { if (callCount++ === 0) throw new Error('gizli ayrıntı'); return new Date(0); }, log: { stream: { write: (line: string) => void (logged += line) } } });
   const response = await failingApp.inject({ method: 'POST', url: '/v1/refund-preview', headers: { authorization }, payload: request });
   assert.equal(response.statusCode, 500);
   assert.ok(!response.body.includes('gizli'));
+  assert.ok(logged.includes('gizli ayrıntı'));
 });
 
-test('iade yanıtı cache\'lenmez', async () => {
-  assert.equal((await sendRequest(request)).headers['cache-control'], 'no-store');
+test('iade yanıtı cache\'lenmez, tarayıcı türünü tahmin etmez', async () => {
+  const { headers } = await sendRequest(request);
+  assert.deepEqual([headers['cache-control'], headers['x-content-type-options']], ['no-store', 'nosniff']);
 });
 
 const fetchOptions = async () => (await app.inject({ url: '/v1/refund-options', headers: { authorization } })).json().data as RefundOptions;

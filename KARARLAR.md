@@ -6,8 +6,10 @@
 |---|---|
 | Kampanyalı bilette kademeli iade: 7 gün ve üstü %80, 72 saat – 7 gün %50, daha azı %0 | README'deki kural |
 | Tam 7 gün %80, tam 72 saat %50 sayılır | README "7 gün ve üstü" ve "72 saatten az" diyor; alt sınırlar kademeye dahil |
+| "7 gün" 168 saat sayılır, takvim günü değil | README 72 saati de saatle veriyor; süre tek birimle ölçülür. Türkiye'de fark yok. Saatin ileri alındığı haftada yurt dışında yerel saatle tam 7 gün önce istenen iade 167 saattir ve %50'ye düşer (SORULAR 1) |
 | Yüzde yalnız ücrete uygulanır, vergiler her kademede tam iade edilir | README son kademede "yalnız vergiler" diyor; vergiyi yüzdeden ayrı tuttuğunu varsaydım |
 | Kalkış saati, kalkış havalimanının IANA saat dilimiyle okunur (`kalkisSaatDilimi`); verilmezse Türkiye sayılır | README saatlerin havalimanının yerel saatinde olduğunu söylüyor. Eski kod sunucunun saat dilimini kullanıyordu: aynı bilet UTC sunucuda 72, İstanbul'da 69 saat çıkıyordu; 1.000 ücret ve 200 vergide 200 yerine 700 iade demekti |
+| `+05:00` gibi sabit fark saat dilimi olarak kabul edilmez | Sabit fark yaz saatini izlemez, yılın yarısında yanlış süre verir |
 | Havalimanı kodu yerine saat dilimi alınır | Bütün ülkeleri kapsar; güncel tutulması gereken bir havalimanı tablosu gerektirmez |
 | Saat geri alınırken iki kez yaşanan kalkış saatinde ilki seçilir; hiç yaşanmayan saat hata verir | README söylemiyor, varsayım |
 | TK1980 testinin beklentisi 72'den 69'a düzeltildi | 02:30 yerel saat, önceki gün 23:30 UTC'dir. Eski beklenti hatayı doğru kabul ediyordu |
@@ -54,6 +56,8 @@ README yalnız kuralı istiyor. Kuralı uçtan uca göstermek için küçük bir
 | `/v1` altındaki her uç `Authorization: Bearer` anahtarı ister; `/health` açıktır | Koruma tek yerde (`buildApp.ts`) durur, yeni eklenen uç da kendiliğinden korunur |
 | `API_TOKEN` yoksa veya 32 karakterden kısaysa servis başlamaz | Ayar unutulunca korumasız açılmamalı. `npm run dev` her açılışta geçici bir anahtar üretir; repoda anahtar yok |
 | Anahtar tarayıcıya gönderilmez, isteğe sunucu ekler | Tarayıcıya giden her değeri kullanıcı okuyabilir |
+| Bir istek en fazla 10 saniyede tamamlanmalı; servis kapanırken başlamış istekler yanıtlanır, en fazla 10 saniye beklenir | Yarım bırakılan istekler bağlantıyı veya kapanmayı süresiz tutmamalı |
+| Boş `HOST` da `127.0.0.1` sayılır | Yoksa boş ayar servisi bütün ağa açardı |
 | Anahtarlar sabit süreli karşılaştırılır (`timingSafeEqual`) | Yanıt süresinden anahtar tahmin edilememeli |
 | IP başına dakikada 60 istek; aşılınca 429 ve `Retry-After` | Kimlik kontrolünden önce çalışır, yanlış anahtar denemeleri de sayılır. 60 başlangıç değeridir, `RATE_LIMIT_PER_MINUTE` ile değişir ve gerçek trafiğe göre ayarlanmalıdır |
 | İstek sınırı için `@fastify/rate-limit` | Fastify ekibinin bakımını yaptığı eklenti; bellek ve süre yönetimini yeniden yazmaya değmez |
@@ -98,7 +102,7 @@ Sonuç, kalkışa giden bir pist olarak çizildi. Gerçek pistlerde orta hat ı�
 
 ## Git düzeni
 
-- `main`: teslim alınan orijinal hal. Paket git geçmişi olmadan geldiği için ilk commit budur.
+- `main`: onaylanan kod. Paket git geçmişi olmadan geldiği için ilk commit teslim alınan orijinal haldir.
 - `develop`: geliştirme. Feature branch'leri (`feature/...`) buradan açıldı ve buraya birleştirildi.
 - `develop` onaylanınca `main`'e birleştirilir.
 - `main` veya `develop`'a açılan her PR'da GitHub Actions çalışır (`.github/workflows/checks.yml`). Her test klasörü ayrı bir iştir ve kendiliğinden bulunur; iade kuralı ayrıca paket kurmadan üç saat diliminde denenir. Tip kontrolü, lint ve build de ayrı işlerdir. Kontroller desteklenen LTS sürümü Node 26 ile yapılır.
