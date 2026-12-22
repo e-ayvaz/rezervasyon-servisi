@@ -8,15 +8,15 @@ import type { GeneralErrorKey } from '../logic/errorKeys.ts';
 import { convertAmount, parseForm } from '../logic/parseForm.ts';
 import type { FormValues, FormErrors } from '../logic/parseForm.ts';
 import { isExpired } from '../logic/isExpired.ts';
-import { changeField, initialValues } from '../logic/taxDefaults.ts';
-import { resolveTimeZone } from '../logic/departureLocations.ts';
+import { timeZoneOf } from '../logic/departureLocations.ts';
+import { changeField, initialValues } from '../logic/formDefaults.ts';
 
 export type CalculatedRefund = { preview: RefundPreview; timeZone: string };
 
 export function useRefundPreview(options: RefundOptions) {
   const { departureLocations } = options;
   const { locale, setLocale } = useLocale();
-  const [form, setForm] = useState(() => initialValues(options, locale));
+  const [form, setForm] = useState(() => initialValues(options, locale, Date.now()));
   const [errors, setErrors] = useState<FormErrors>({});
   const [generalError, setGeneralError] = useState<GeneralErrorKey | null>(null);
   const [result, setResult] = useState<CalculatedRefund | null>(null);
@@ -46,7 +46,13 @@ export function useRefundPreview(options: RefundOptions) {
   function updateField<Field extends keyof FormValues>(field: Field, value: FormValues[Field]) {
     latestRequest.current++;
     setForm((current) => changeField(current, field, value, departureLocations, locale));
-    setErrors((current) => ({ ...current, [field]: undefined, ...((field === 'taxMode' || field === 'departureLocation') && { tax: undefined }) }));
+    setErrors((current) => ({
+      ...current,
+      [field]: undefined,
+      ...((field === 'taxMode' || field === 'departureLocation') && { tax: undefined }),
+      // "Bu saat yok" hatası tarihe de bağlıdır.
+      ...(field.startsWith('departure') && { departureTime: undefined }),
+    }));
     setGeneralError(null);
     setResult(null);
     setIsPending(false);
@@ -54,7 +60,7 @@ export function useRefundPreview(options: RefundOptions) {
 
   /** Tutarların değeri değişmez, yalnız yazımı değişir; bu yüzden sonuç ekranda kalır. */
   function changeLocale(next: Locale) {
-    setForm((current) => ({ ...current, fare: convertAmount(current.fare, locale, next), tax: convertAmount(current.tax, locale, next) }));
+    setForm((current) => ({ ...current, price: convertAmount(current.price, locale, next), tax: convertAmount(current.tax, locale, next) }));
     setLocale(next);
   }
 
@@ -69,7 +75,7 @@ export function useRefundPreview(options: RefundOptions) {
     const response = await fetchRefundPreview(parsed.request);
     if (requestNo !== latestRequest.current) return;
     setIsPending(false);
-    if ('data' in response) return setResult({ preview: response.data, timeZone: resolveTimeZone(form.departureLocation, departureLocations) });
+    if ('data' in response) return setResult({ preview: response.data, timeZone: timeZoneOf(form.departureLocation, departureLocations) });
     const keys = toErrorKeys(response.error);
     if ('fields' in keys) rejectFields(keys.fields);
     else setGeneralError(keys.general);

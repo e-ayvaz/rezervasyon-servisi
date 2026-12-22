@@ -19,3 +19,17 @@ export function calculateTotal(fare: number, percent: number, tax: number): numb
   const total = fareValue * 10n ** BigInt(scale - fareScale) * percentValue + taxValue * 10n ** BigInt(scale - taxScale + percentScale) * 100n;
   return Number(`${total}e-${scale + percentScale + 2}`);
 }
+
+/** a − b; ondalık sayı hatası üretmez. */
+export const subtract = (a: number, b: number): number => calculateTotal(a, 100, -b);
+
+const QUOTIENT_DIGITS = 12;
+
+/** Vergi dahil fiyatın içindeki vergi: price × percent / (100 + percent). Bölüm sonsuz uzayabileceği için 12. basamakta yukarı kesilir. */
+export function includedTax(price: number, percent: number): number {
+  const [priceValue, priceScale] = toScaledInteger(price);
+  const [percentValue, percentScale] = toScaledInteger(percent);
+  const dividend = priceValue * percentValue * 10n ** BigInt(QUOTIENT_DIGITS);
+  const divisor = (100n * 10n ** BigInt(percentScale) + percentValue) * 10n ** BigInt(priceScale);
+  return Number(`${(dividend + divisor - 1n) / divisor}e-${QUOTIENT_DIGITS}`);
+}

@@ -113,18 +113,18 @@ test('iade yanıtı cache\'lenmez, tarayıcı türünü tahmin etmez', async () 
 const fetchOptions = async () => (await app.inject({ url: '/v1/refund-options', headers: { authorization } })).json().data as RefundOptions;
 
 test('form seçenekleri: başlangıç değerleri listelerde var, KDV yalnız yurt içinde önerilir', async () => {
-  const { fareTypes, currencies, departureLocations, defaults } = await fetchOptions();
-  assert.ok(fareTypes.includes(defaults.fareType) && currencies.includes(defaults.currency));
+  const { fareTypes, departureLocations, defaults } = await fetchOptions();
+  assert.ok(fareTypes.includes(defaults.fareType));
+  assert.equal(defaults.currency, 'TRY');
   assert.ok(departureLocations.some(({ id }) => id === defaults.departureLocation));
-  assert.deepEqual(currencies.slice(0, 4), ['TRY', 'EUR', 'USD', 'GBP']);
-  for (const { region, defaultTaxPercent } of departureLocations) assert.equal(defaultTaxPercent, region === 'domestic' ? 20 : null);
+  for (const { timeZone, defaultTaxPercent } of departureLocations) assert.deepEqual([timeZone, defaultTaxPercent], ['Europe/Istanbul', 20]);
 });
 
 test('sunulan her kalkış yerini, saat dilimini ve bilet türünü hesaplama ucu da kabul eder', async () => {
-  const { fareTypes, departureLocations, timeZones } = await fetchOptions();
+  const { fareTypes, departureLocations } = await fetchOptions();
   const unlimited = buildApp({ apiToken, rateLimitPerMinute: 10_000 });
   const bodies = [
-    ...[...departureLocations.map(({ timeZone }) => timeZone), ...timeZones].map((departureTimeZone) => ({ ...request, departureTimeZone })),
+    ...[...departureLocations.map(({ timeZone }) => timeZone), ...Intl.supportedValuesOf('timeZone')].map((departureTimeZone) => ({ ...request, departureTimeZone })),
     ...fareTypes.map((fareType) => ({ ...request, fareType })),
   ];
   for (const payload of bodies) {

@@ -64,7 +64,7 @@ exports[`snapshot: RefundForm, dolu 1`] = `
         class="block font-semibold"
         for="_r_1_"
       >
-        Ticket fare
+        Price including taxes
       </label>
       <input
         aria-describedby="_r_1_-description"
@@ -73,13 +73,13 @@ exports[`snapshot: RefundForm, dolu 1`] = `
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
         id="_r_1_"
         inputmode="decimal"
-        value="1000"
+        value="1200"
       />
       <p
         class="mt-1.5 text-sm text-muted"
         id="_r_1_-description"
       >
-        TRY 1,000.00. Excluding taxes
+        TRY 1,200.00. Total paid for the ticket
       </p>
     </div>
     <div>
@@ -121,7 +121,7 @@ exports[`snapshot: RefundForm, dolu 1`] = `
         class="mt-1.5 text-sm text-muted"
         id="_r_2_-description"
       >
-        Domestic VAT: TRY 200.00. Airport charges not included.
+        Domestic VAT: TRY 200.00
       </p>
     </div>
   </div>
@@ -130,7 +130,7 @@ exports[`snapshot: RefundForm, dolu 1`] = `
       class="block font-semibold"
       for="_r_3_"
     >
-      Currency
+      Departure from
     </label>
     <select
       aria-invalid="false"
@@ -138,14 +138,14 @@ exports[`snapshot: RefundForm, dolu 1`] = `
       id="_r_3_"
     >
       <option
-        value="TRY"
+        value="Istanbul"
       >
-        TRY Turkish Lira
+        Istanbul
       </option>
       <option
-        value="EUR"
+        value="London"
       >
-        EUR Euro
+        London
       </option>
     </select>
   </div>
@@ -157,41 +157,15 @@ exports[`snapshot: RefundForm, dolu 1`] = `
         class="block font-semibold"
         for="_r_4_"
       >
-        Departure from
+        Departure date
       </label>
-      <select
+      <input
         aria-invalid="false"
-        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
         id="_r_4_"
-      >
-        <optgroup
-          label="Türkiye"
-        >
-          <option
-            value="Istanbul"
-          >
-            Istanbul
-          </option>
-        </optgroup>
-        <optgroup
-          label="International"
-        >
-          <option
-            value="London"
-          >
-            London
-          </option>
-        </optgroup>
-        <optgroup
-          label="Other: choose by time zone"
-        >
-          <option
-            value="Asia/Tokyo"
-          >
-            Asia/Tokyo
-          </option>
-        </optgroup>
-      </select>
+        type="date"
+        value="2027-03-10"
+      />
     </div>
     <div>
       <label
@@ -205,14 +179,14 @@ exports[`snapshot: RefundForm, dolu 1`] = `
         aria-invalid="false"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
         id="_r_5_"
-        type="datetime-local"
-        value="2027-03-10T10:00"
+        type="time"
+        value="10:00"
       />
       <p
         class="mt-1.5 text-sm text-muted"
         id="_r_5_-description"
       >
-        Local time at departure (UTC+3)
+        Türkiye time (UTC+3)
       </p>
     </div>
   </div>
@@ -270,7 +244,7 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
         class="block font-semibold"
         for="_r_7_"
       >
-        Ticket fare
+        Price including taxes
       </label>
       <input
         aria-describedby="_r_7_-description"
@@ -279,7 +253,7 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
         id="_r_7_"
         inputmode="decimal"
-        value="1000"
+        value="1200"
       />
       <p
         class="mt-1.5 text-sm font-semibold text-danger"
@@ -327,7 +301,7 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
         class="mt-1.5 text-sm text-muted"
         id="_r_8_-description"
       >
-        Domestic VAT: TRY 200.00. Airport charges not included.
+        Domestic VAT: TRY 200.00
       </p>
     </div>
   </div>
@@ -336,7 +310,7 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
       class="block font-semibold"
       for="_r_9_"
     >
-      Currency
+      Departure from
     </label>
     <select
       aria-invalid="false"
@@ -344,14 +318,14 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
       id="_r_9_"
     >
       <option
-        value="TRY"
+        value="Istanbul"
       >
-        TRY Turkish Lira
+        Istanbul
       </option>
       <option
-        value="EUR"
+        value="London"
       >
-        EUR Euro
+        London
       </option>
     </select>
   </div>
@@ -363,41 +337,15 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
         class="block font-semibold"
         for="_r_a_"
       >
-        Departure from
+        Departure date
       </label>
-      <select
+      <input
         aria-invalid="false"
-        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
         id="_r_a_"
-      >
-        <optgroup
-          label="Türkiye"
-        >
-          <option
-            value="Istanbul"
-          >
-            Istanbul
-          </option>
-        </optgroup>
-        <optgroup
-          label="International"
-        >
-          <option
-            value="London"
-          >
-            London
-          </option>
-        </optgroup>
-        <optgroup
-          label="Other: choose by time zone"
-        >
-          <option
-            value="Asia/Tokyo"
-          >
-            Asia/Tokyo
-          </option>
-        </optgroup>
-      </select>
+        type="date"
+        value="2027-03-10"
+      />
     </div>
     <div>
       <label
@@ -411,14 +359,14 @@ exports[`snapshot: RefundForm, hatalı 1`] = `
         aria-invalid="true"
         class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
         id="_r_b_"
-        type="datetime-local"
-        value="2027-03-10T10:00"
+        type="time"
+        value="10:00"
       />
       <p
         class="mt-1.5 text-sm font-semibold text-danger"
         id="_r_b_-description"
       >
-        Choose the departure date and time.
+        Choose the departure time.
       </p>
     </div>
   </div>
@@ -492,7 +440,7 @@ exports[`snapshot: RefundResult, kampanyalı 1`] = `
       class="grid grid-cols-[1fr_auto] content-start gap-x-4 gap-y-1 text-lg leading-snug tabular-nums"
     >
       <dt>
-        50% of the fare
+        50% of the fare before taxes
       </dt>
       <dd
         class="text-right"
@@ -522,7 +470,7 @@ exports[`snapshot: RefundResult, kampanyalı 1`] = `
       <p
         class="mt-1 text-dusk-muted"
       >
-        Local time at departure (UTC+3). After that, only taxes will be refunded.
+        Türkiye time (UTC+3). After that, only taxes will be refunded.
       </p>
     </div>
   </div>
@@ -680,7 +628,7 @@ exports[`snapshot: RefundResult, tam ücretli 1`] = `
       class="grid grid-cols-[1fr_auto] content-start gap-x-4 gap-y-1 text-lg leading-snug tabular-nums"
     >
       <dt>
-        Full fare
+        Fare before taxes
       </dt>
       <dd
         class="text-right"

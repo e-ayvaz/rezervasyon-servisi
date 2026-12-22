@@ -8,7 +8,7 @@ import { REFUND_OPTIONS_PATH, REFUND_PREVIEW_PATH } from '../refund.contract.ts'
 import type { RefundPreviewRequest, RefundPreview } from '../refund.contract.ts';
 import { REFUND_OPTIONS } from './refundOptions.ts';
 
-const CURRENCIES = new Set(REFUND_OPTIONS.currencies);
+const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
 
 /** Gerçek hiçbir bilette aşılmaz; üstünde `number` kuruşları kaybeder, toplam sonsuza taşabilir. */
 const MAX_AMOUNT = 1e12;
