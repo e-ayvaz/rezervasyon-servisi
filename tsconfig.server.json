@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "module": "nodenext", "lib": ["esnext"], "types": ["node"] },
+  "include": ["src/iade.ts", "src/server", "src/platform", "src/shared/core", "src/features/*/domain", "src/features/*/api", "test"]
+}

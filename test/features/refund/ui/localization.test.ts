@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { toErrorKeys } from '../../../../src/features/refund/ui/errorKeys.ts';
+import { fareHint, taxHint } from '../../../../src/features/refund/ui/fieldHints.ts';
+import { departureTimeHint, formatAmount, formatDuration, formatInstant, formatPercent, formatShortInstant, formatThreshold } from '../../../../src/features/refund/ui/format.ts';
+import { MESSAGES } from '../../../../src/features/refund/ui/messages.ts';
+import { convertAmount, parseAmount, parseForm } from '../../../../src/features/refund/ui/parseForm.ts';
+import { toLocale } from '../../../../src/shared/ui/locale.ts';
+
+test('varsayılan dil İngilizcedir; kayıtlı Türkçe tercihi korunur, tanınmayan değer yok sayılır', () => {
+  assert.deepEqual([null, 'tr', 'en', 'de', ''].map(toLocale), ['en', 'tr', 'en', 'en', 'en']);
+});
+
+const englishAmounts: [text: string, expected: number | null][] = [
+  ['1000', 1000], ['1,000', 1000], ['1,250.50', 1250.5], ['999.99', 999.99], ['1.250', 1.25], ['0,500', null], ['0.5', 0.5],
+  ['999,99', null], ['1.000,50', null], ['1,00', null], ['-5', null], ['', null],
+];
+for (const [text, expected] of englishAmounts) {
+  test(`İngilizce tutar okunur: "${text}" → ${expected}`, () => assert.equal(parseAmount(text, 'en'), expected));
+}
+
+test('dil değişince yazılmış tutarın değeri korunur', () => {
+  for (const text of ['1,250.50', '1,234,567.125', '999.99', '1000', '1.250']) {
+    const turkish = convertAmount(text, 'en', 'tr');
+    assert.equal(parseAmount(turkish, 'tr'), parseAmount(text, 'en'));
+    assert.equal(convertAmount(turkish, 'tr', 'en'), text);
+  }
+  assert.equal(convertAmount('999,99', 'en', 'tr'), '999,99');
+});
+
+test('tutarın nasıl okunduğu ipucunda görünür', () => {
+  const form = { fareType: 'full', fare: '1.250', taxMode: 'percent', tax: '20', currency: 'EUR', departureLocation: 'Istanbul', departureLocal: '' } as const;
+  assert.equal(fareHint(form, 'en'), '€1.25. Excluding taxes');
+  assert.equal(fareHint(form, 'tr'), '€1.250,00. Vergiler hariç');
+  assert.equal(taxHint({ ...form, fare: '1,000' }, 'en'), 'Domestic VAT: €200.00. Airport charges not included.');
+  assert.equal(taxHint({ ...form, fare: '' }, 'en'), 'VAT on domestic flights in Türkiye: 20%');
+});
+
+test('İngilizce yazım: tutar, yüzde, süre ve tarih', () => {
+  assert.equal(formatAmount(699.995, 'EUR', 'en'), '€700.00');
+  assert.deepEqual([formatPercent(80, 'en'), formatPercent(80, 'tr')], ['80%', '%80']);
+  assert.deepEqual([formatDuration(25, 'en'), formatDuration(71.999, 'en'), formatDuration(0.001, 'en')], ['1 day 1 hour', '2 days 23 hours', 'Less than 1 minute']);
+  assert.deepEqual([formatThreshold(168, 'en'), formatThreshold(72, 'en'), formatThreshold(72, 'tr')], ['7 days', '72 hours', '72 saat']);
+  assert.match(formatInstant('2026-12-24T16:28:00Z', 'Europe/Istanbul', 'en'), /^24 December 2026.*19:28$/);
+  assert.match(formatShortInstant('2027-01-03T07:00:00Z', 'Europe/Istanbul', 'en'), /^3 Jan.*10:00$/);
+  assert.equal(departureTimeHint('2027-01-10T10:00', 'Europe/Istanbul', 'en'), 'Local time at departure (UTC+3)');
+});
+
+test('hata, seçili dilden bağımsız bir anahtardır', () => {
+  const parsed = parseForm({ fareType: 'full', fare: '999,99', taxMode: 'percent', tax: '200', currency: 'TRY', departureLocation: 'Istanbul', departureLocal: '' }, 'en');
+  assert.deepEqual(parsed, { errors: { fare: 'amount', tax: 'percent', departureLocal: 'departureMissing' } });
+});
+
+const apiErrors: [code: string, field: string | undefined, expected: object][] = [
+  ['RATE_LIMITED', undefined, { general: 'rateLimited' }],
+  ['AUTH_INVALID_TOKEN', undefined, { general: 'unauthorized' }],
+  ['CONNECTION_ERROR', undefined, { general: 'connection' }],
+  ['INTERNAL_ERROR', undefined, { general: 'unexpected' }],
+  ['toString', undefined, { general: 'unexpected' }],
+  ['VALIDATION_FIELD_INVALID', 'bilinmeyen', { general: 'unexpected' }],
+  ['REFUND_INPUT_INVALID', 'departureLocal', { fields: { departureLocal: 'departureInvalid' } }],
+  ['REFUND_INPUT_INVALID', 'departureTimeZone', { fields: { departureLocation: 'invalid' } }],
+];
+for (const [code, field, expected] of apiErrors) {
+  test(`API hatası ekran mesajına eşlenir: ${code} ${field ?? ''}`, () => assert.deepEqual(toErrorKeys({ code, message: 'x', ...(field && { field }) }), expected));
+}
+
+test('iki dilde de boş metin yok', () => {
+  const texts = (value: unknown): string[] => (typeof value === 'string' ? [value] : typeof value === 'object' && value ? Object.values(value).flatMap(texts) : []);
+  for (const messages of Object.values(MESSAGES)) assert.ok(texts(messages).every((text) => text.trim().length > 0));
+});
