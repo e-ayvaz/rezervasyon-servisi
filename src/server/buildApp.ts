@@ -1,19 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyServerOptions } from 'fastify';
 import { refundRoutes } from '../features/refund/api/refund.routes.ts';
 import { requireToken } from '../platform/auth.ts';
-import { registerErrorHandler } from '../platform/errorHandler.ts';
+import { frameworkErrorHandler, registerErrorHandler } from '../platform/errorHandler.ts';
 
-export type Dependencies = { apiToken: string; rateLimitPerMinute?: number; now?: () => Date; generateId?: () => string; log?: boolean };
+export type Dependencies = { apiToken: string; rateLimitPerMinute?: number; requestTimeoutMs?: number; now?: () => Date; generateId?: () => string; log?: FastifyServerOptions['logger'] };
 
 /** Parçaları bağlayan tek yer. Saat ve kimlik dışarıdan verilebilir; testler bunları sabitler. */
-export function buildApp({ apiToken, rateLimitPerMinute = 60, now = () => new Date(), generateId = randomUUID, log = false }: Dependencies): FastifyInstance {
+export function buildApp({ apiToken, rateLimitPerMinute = 60, requestTimeoutMs = 10_000, now = () => new Date(), generateId = randomUUID, log = false }: Dependencies): FastifyInstance {
   const app = Fastify({
     logger: log,
     genReqId: generateId,
     bodyLimit: 4 * 1024,
+    // İsteğini yavaş gönderen istemci bağlantıyı sonsuza kadar açık tutamasın.
+    requestTimeout: requestTimeoutMs,
+    // Başlık sınırı istek sınırından büyükse Node istek sınırını hiç uygulamaz (varsayılanı 60 saniye).
+    http: { headersTimeout: requestTimeoutMs / 2, connectionsCheckingInterval: 1000 },
+    frameworkErrors: frameworkErrorHandler(now),
     // Fastify varsayılanı "1000" metnini sayıya çevirir ve fazla alanı sessizce siler; tutarlarda ikisi de istenmez.
     ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
   });

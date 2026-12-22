@@ -1,8 +1,8 @@
 # Testler
 
-- `npm test`: iade kuralı, 63 test. Paket kurulumu gerektirmez.
+- `npm test`: iade kuralı, 70 test. Paket kurulumu gerektirmez.
 - `npm run test:ui`: arayüz bileşenleri, 38 test (17'si snapshot). Önce `npm ci`. Bileşen bilerek değiştiyse `npm run test:ui -- -u` snapshot'ı yeniler; fark commit'lenmeden önce okunur.
-- `npm run test:all`: hepsi, 233 test.
+- `npm run test:all`: hepsi, 246 test.
 - `npm run check`: tip kontrolü, lint, bütün testler ve build.
 - PR açılınca aynı kontroller GitHub Actions'ta çalışır; her test klasörünün sonucu ayrı görünür.
 
@@ -21,6 +21,7 @@
 | Tam ücretli bilet, kalkışa 1 saat kala | Kademelerin tam ücretli bilete sızmaması |
 | Yuvarlamasız tutar: TRY, EUR, KWD (3 basamak), JPY, çok küçük ve çok büyük tutar | Tutarda fark oluşmaması, para biriminden bağımsızlık |
 | Kalkış anı: Türkiye, Londra yaz/kış, New York, Tokyo, Katmandu, Berlin saat geçişleri | Yurt içi ve yurt dışı kalkışta doğru süre |
+| Saat değişen hafta: İstanbul ve Londra, mart ve ekim; Türkiye'nin 12 ayda da UTC+3 olması | Başka ülkelerin yaz saatinin Türkiye'yi etkilememesi, yurt dışında gerçek sürenin ölçülmesi |
 | Atlanan yerel saat ve geçersiz saat dilimi | Var olmayan kalkış anıyla hesap yapılmaması |
 | Kalan saat dört farklı sunucu saat diliminde | Sonucun sunucu ayarına bağlı olmaması |
 | Geçersiz kalkış saati ve geçersiz iade zamanı | Bozuk veride sessizce yanlış tutar üretilmemesi |
@@ -39,6 +40,7 @@
 | Vergi varsayılanı: Türkiye'de %20, yurt dışında boş; kullanıcının yazdığı değer korunur | Yanlış ülkeye %20 KDV önerilmemesi |
 | UTC farkı: kış, yaz, dakikalı fark, atlanan saat | Kalkış saatinin hangi saate göre girildiğinin doğru gösterilmesi |
 | Eski arayüz (`src/iade.ts`): hazır testler, saat dilimi aktarımı, bilinmeyen tür | İngilizce modele geçişin dışarıdan görünen davranışı değiştirmemesi |
+| Yarım bırakılan istek 408 alır, 500 hatası loga yazılır, bozuk adres ortak zarfla döner, boş `HOST` ağa açılmaz | Servisin canlıda sessizce takılmaması ve açılmaması |
 | Güvenlik: eksik, yanlış ve yarım anahtar; istek sınırı; sahte IP başlığı; anahtarsız başlatma | Korumasız uç kalmaması ve sınırın aşılamaması |
 | Pist: kademe tarihleri, geçerli kademe, ışık renkleri | Ekrandaki tarih ve oranın API yanıtıyla aynı olması |
 | Ortak istek kodu: GET, POST, PUT, PATCH, DELETE, verisiz başarılı yanıt, API hatası, ağ hatası, JSON olmayan yanıt | Her serviste aynı hata davranışı; ekranın yanıtsız kalmaması |
@@ -60,5 +62,6 @@
 - Arayüz Chromium'da denendi: hatalı girdi, kampanyalı ve tam bilet, yurt dışı kalkış, mobil genişlik, servis kapalıyken hata mesajı. Tarayıcının sunduğu 418 saat dilimi ve 159 para biriminin hepsini API kabul etti.
 - Son incelemede bulunan girdi hataları (dev tutar, tam bilette bozuk tarih, `0,500` yazımı) için yazılan 6 test düzeltmeden önce kaldı, sonra geçti. Odak, süresi dolan sonuç ve çöken ekran tarayıcıda denendi.
 - İngilizce adlara geçişten önceki ve sonraki sürüm 20.000 rastgele bilette karşılaştırıldı: fark 0.
+- `npm run dev` üç biçimde kapatıldı (yalnız ekran süreci, Ctrl+C, npm süreci): açık süreç kalmadı. Servis kapanırken gelen isteğin gövdesi tamamlanınca yanıt verdiği denendi.
 - Bileşenlere bilerek eklenen 14 hatanın (kopan etiket, kaybolan odak, yanlış tutar satırı, silinmeyen eski sonuç gibi) hepsi yakalandı.
 - Tip kontrolü (`strict`) ve lint temiz.

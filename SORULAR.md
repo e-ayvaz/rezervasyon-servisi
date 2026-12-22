@@ -1,7 +1,7 @@
 # Ürün sahibine sorular
 
 1. **Kalkış havalimanının saat dilimini hangi sistem gönderecek?** Hesap yurt dışı kalkışları destekliyor, ama bugünkü bilet verisinde havalimanı veya saat dilimi yok.
-   *Şimdilik:* `kalkisSaatDilimi` alanı gönderilirse o kullanılıyor, gönderilmezse Türkiye sayılıyor.
+   *Şimdilik:* `kalkisSaatDilimi` alanı gönderilirse o kullanılıyor, gönderilmezse Türkiye sayılıyor. "7 gün" 168 saat olarak ölçülüyor; saatin ileri alındığı haftada yurt dışında takvim günüyle bir saat fark ediyor. Takvim günü mü esas alınmalı?
 
 2. **Uçuşu havayolu iptal eder veya uzun süre ertelerse kademeler devre dışı mı kalmalı?** SHY-YOLCU md. 9, bu hallerde yolcuya ödenen fiyat üzerinden 7 gün içinde iade seçeneği tanıyor; md. 16 bunun sözleşmeyle sınırlandırılamayacağını söylüyor. Bilette iadeyi kimin başlattığı bilgisi yok.
    *Şimdilik:* Modül yalnız yolcunun kendi isteğiyle yaptığı iadeyi hesaplıyor; iptal ve erteleme bu modüle gönderilmemeli.

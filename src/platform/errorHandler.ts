@@ -1,6 +1,16 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { InvalidInputError } from '../shared/core/errors.ts';
+import type { ApiError } from '../shared/core/apiResponse.ts';
 import { errorResponse } from './response.ts';
+
+const UNREADABLE_REQUEST: ApiError = { code: 'REQUEST_INVALID', message: 'İstek okunamadı' };
+
+/** Fastify'ın route'tan önce verdiği hatalar (ör. bozuk adres); normal hata işleyicisine uğramaz. */
+export const frameworkErrorHandler =
+  (now: () => Date) =>
+  (error: { statusCode?: number }, request: FastifyRequest, response: FastifyReply): void => {
+    void response.code(error.statusCode ?? 400).send(errorResponse(request.id, now(), UNREADABLE_REQUEST));
+  };
 
 /** Hataları ortak zarfa çevirir. Beklenmeyen hatanın ayrıntısı yalnız loga yazılır. */
 export function registerErrorHandler(app: FastifyInstance, now: () => Date): void {
@@ -23,7 +33,7 @@ export function registerErrorHandler(app: FastifyInstance, now: () => Date): voi
     if (status === 429) {
       return response.code(429).send(errorResponse(request.id, now(), { code: 'RATE_LIMITED', message: 'Çok fazla istek gönderildi. Bir dakika sonra yeniden deneyin.' }));
     }
-    if (status < 500) return response.code(status).send(errorResponse(request.id, now(), { code: 'REQUEST_INVALID', message: 'İstek okunamadı' }));
+    if (status < 500) return response.code(status).send(errorResponse(request.id, now(), UNREADABLE_REQUEST));
     request.log.error(error);
     return response.code(500).send(errorResponse(request.id, now(), { code: 'INTERNAL_ERROR', message: 'Beklenmeyen bir hata oluştu' }));
   });
