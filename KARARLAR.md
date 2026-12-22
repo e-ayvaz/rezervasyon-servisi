@@ -16,7 +16,7 @@
 | İade zamanı (`now`), yolcunun iade talebinin alındığı an sayılır | Talep 72 saat sınırından önce gelip sonra işlenirse yolcu gecikmeden zarar görmemeli. README söylemiyor, varsayım |
 | Hesapta tutarlar yuvarlanmaz; işlem ondalık basamaklar korunarak yapılır | Kural yuvarlamadan söz etmiyor; tutarda fark oluşmamalı. Düz `number` hesabı 0,1 + 0,2 gibi toplamlarda hata üretiyordu. Bu düzeltme tam ücretli bilete de uygulanır |
 | Hesap para biriminden bağımsızdır; iade biletin para biriminde döner | Yüzde ve toplama her para biriminde aynıdır. Basamak sayısı varsayılmadığı için JPY (0) ve KWD (3) de doğru çalışır. Kullanılmayan bir para birimi alanı eklemedim |
-| Kod feature bazlı klasörlerde: `src/features/refund/{domain,api,ui}`; ortak parçalar `src/shared`, sunucu altyapısı `src/platform` | Yeni bir özellik aynı şemayla eklenir. `domain` Fastify ve React'i, arayüz de `domain`'i tanımaz. `src/iade.ts` giriş noktası olarak kaldı, mevcut import'lar bozulmadı |
+| Kod feature bazlı klasörlerde: `src/features/refund/{domain,api,logic,ui}`; ortak parçalar `src/shared`, sunucu altyapısı `src/platform` | Yeni bir özellik aynı şemayla eklenir. `domain` iade kuralıdır ve Fastify ile React'i tanımaz; `logic` formun React'siz mantığıdır; arayüz `domain`'i tanımaz. `src/iade.ts` giriş noktası olarak kaldı, mevcut import'lar bozulmadı |
 | Klasör, dosya, değişken, tip ve API alanı adları İngilizce; dokümanlar Türkçe, ekran iki dilli | Tek dilli kod okunur ve aranır. Tek istisna `src/iade.ts`: teslim alınan `iadeBedeli`, `kalanSaat` ve `Bilet` adlarını korur, içeride İngilizce modele çevirir. Hazır testler böylece aynı adlarla çalışır |
 | `npm test` komutu dosya deseniyle çalışır | `--test test/` Node 25'te `MODULE_NOT_FOUND` veriyordu |
 
