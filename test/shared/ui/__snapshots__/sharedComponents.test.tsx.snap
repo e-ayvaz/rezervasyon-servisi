@@ -1,0 +1,218 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshot: Button 1`] = `
+<button
+  class="h-13 w-full rounded-md bg-primary px-6 text-lg font-bold text-white outline-offset-3 outline-primary hover:bg-ink focus-visible:outline-3 disabled:opacity-60"
+  type="submit"
+>
+  Save
+</button>
+`;
+
+exports[`snapshot: Button, kapalı 1`] = `
+<button
+  class="h-13 w-full rounded-md bg-primary px-6 text-lg font-bold text-white outline-offset-3 outline-primary hover:bg-ink focus-visible:outline-3 disabled:opacity-60"
+  disabled=""
+>
+  Save
+</button>
+`;
+
+exports[`snapshot: ErrorMessage 1`] = `
+<p
+  class="rounded-md border-2 border-danger bg-white p-4 font-semibold text-danger"
+  role="alert"
+>
+  Something failed
+</p>
+`;
+
+exports[`snapshot: LocaleSwitch 1`] = `
+<div
+  class="flex justify-end gap-1"
+>
+  <button
+    aria-pressed="true"
+    class="h-11 rounded-md px-3 text-muted outline-primary hover:text-ink focus-visible:outline-3 aria-pressed:font-bold aria-pressed:text-ink aria-pressed:underline aria-pressed:decoration-2 aria-pressed:underline-offset-6"
+    lang="en"
+    type="button"
+  >
+    English
+  </button>
+  <button
+    aria-pressed="false"
+    class="h-11 rounded-md px-3 text-muted outline-primary hover:text-ink focus-visible:outline-3 aria-pressed:font-bold aria-pressed:text-ink aria-pressed:underline aria-pressed:decoration-2 aria-pressed:underline-offset-6"
+    lang="tr"
+    type="button"
+  >
+    Türkçe
+  </button>
+</div>
+`;
+
+exports[`snapshot: RadioGroup 1`] = `
+<fieldset>
+  <legend
+    class="font-semibold"
+  >
+    Unit
+  </legend>
+  <div
+    class="mt-1.5 grid auto-cols-fr grid-flow-col gap-3"
+  >
+    <label
+      class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+    >
+      <input
+        checked=""
+        class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
+        name="_r_0_"
+        type="radio"
+      />
+      kg
+    </label>
+    <label
+      class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+    >
+      <input
+        class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
+        name="_r_0_"
+        type="radio"
+      />
+      lb
+    </label>
+  </div>
+</fieldset>
+`;
+
+exports[`snapshot: Select, gruplu 1`] = `
+<select
+  aria-label="Unit"
+>
+  <option
+    value="kg"
+  >
+    kg
+  </option>
+  <optgroup
+    label="Other"
+  >
+    <option
+      value="lb"
+    >
+      lb
+    </option>
+  </optgroup>
+</select>
+`;
+
+exports[`snapshot: SelectField 1`] = `
+<div>
+  <label
+    class="block font-semibold"
+    for="_r_1_"
+  >
+    Unit
+  </label>
+  <select
+    aria-invalid="false"
+    class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
+    id="_r_1_"
+  >
+    <option
+      value="kg"
+    >
+      kg
+    </option>
+    <option
+      value="lb"
+    >
+      lb
+    </option>
+  </select>
+</div>
+`;
+
+exports[`snapshot: TextField, hatalı 1`] = `
+<div>
+  <label
+    class="block font-semibold"
+    for="_r_3_"
+  >
+    Name
+  </label>
+  <input
+    aria-describedby="_r_3_-description"
+    aria-invalid="true"
+    class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+    id="_r_3_"
+    value=""
+  />
+  <p
+    class="mt-1.5 text-sm font-semibold text-danger"
+    id="_r_3_-description"
+  >
+    Required
+  </p>
+</div>
+`;
+
+exports[`snapshot: TextField, ipuçlu 1`] = `
+<div>
+  <label
+    class="block font-semibold"
+    for="_r_2_"
+  >
+    Name
+  </label>
+  <input
+    aria-describedby="_r_2_-description"
+    aria-invalid="false"
+    class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+    id="_r_2_"
+    value="Ada"
+  />
+  <p
+    class="mt-1.5 text-sm text-muted"
+    id="_r_2_-description"
+  >
+    As on the ticket
+  </p>
+</div>
+`;
+
+exports[`snapshot: TextFieldWithUnit 1`] = `
+<div>
+  <label
+    class="block font-semibold"
+    for="_r_4_"
+  >
+    Weight
+  </label>
+  <div
+    class="flex gap-2"
+  >
+    <input
+      aria-invalid="false"
+      class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+      id="_r_4_"
+      value="5"
+    />
+    <select
+      aria-label="Weight unit"
+      class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger max-w-28 pr-8"
+    >
+      <option
+        value="kg"
+      >
+        kg
+      </option>
+      <option
+        value="lb"
+      >
+        lb
+      </option>
+    </select>
+  </div>
+</div>
+`;

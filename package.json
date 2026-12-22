@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --experimental-strip-types --test \"test/*.test.ts\" \"test/features/*/*.test.ts\"",
-    "test:all": "node --experimental-strip-types --test \"test/**/*.test.ts\"",
+    "test:ui": "vitest run",
+    "test:all": "node --experimental-strip-types --test \"test/**/*.test.ts\" && npm run test:ui",
     "api": "node --experimental-strip-types src/server/main.ts",
     "web": "vite",
     "dev": "export API_TOKEN=\"${API_TOKEN:-$(node -p 'crypto.randomUUID()')}\"; PORT=5030 npm run api & npm run web",
@@ -22,13 +23,17 @@
   "devDependencies": {
     "@fontsource-variable/overpass": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^29.1.1",
     "oxlint": "^1.99.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^4.1.12"
   }
 }

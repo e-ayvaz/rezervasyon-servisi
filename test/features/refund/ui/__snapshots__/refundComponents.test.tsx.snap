@@ -1,0 +1,741 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshot: PageCrash 1`] = `
+<main
+  class="mx-auto grid min-h-dvh max-w-md content-center gap-6 px-5"
+  role="alert"
+>
+  <p
+    class="text-2xl leading-snug font-semibold"
+  >
+    The page stopped working. Reload it to continue.
+  </p>
+  <button
+    class="h-13 w-full rounded-md bg-primary px-6 text-lg font-bold text-white outline-offset-3 outline-primary hover:bg-ink focus-visible:outline-3 disabled:opacity-60"
+    type="button"
+  >
+    Reload page
+  </button>
+</main>
+`;
+
+exports[`snapshot: RefundForm, dolu 1`] = `
+<form
+  class="mt-8 space-y-5"
+  novalidate=""
+>
+  <fieldset>
+    <legend
+      class="font-semibold"
+    >
+      Ticket type
+    </legend>
+    <div
+      class="mt-1.5 grid auto-cols-fr grid-flow-col gap-3"
+    >
+      <label
+        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+      >
+        <input
+          checked=""
+          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
+          name="_r_0_"
+          type="radio"
+        />
+        Promotional
+      </label>
+      <label
+        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+      >
+        <input
+          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
+          name="_r_0_"
+          type="radio"
+        />
+        Full fare
+      </label>
+    </div>
+  </fieldset>
+  <div
+    class="grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+  >
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_1_"
+      >
+        Ticket fare
+      </label>
+      <input
+        aria-describedby="_r_1_-description"
+        aria-invalid="false"
+        autocomplete="off"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+        id="_r_1_"
+        inputmode="decimal"
+        value="1000"
+      />
+      <p
+        class="mt-1.5 text-sm text-muted"
+        id="_r_1_-description"
+      >
+        TRY 1,000.00. Excluding taxes
+      </p>
+    </div>
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_2_"
+      >
+        Taxes
+      </label>
+      <div
+        class="flex gap-2"
+      >
+        <input
+          aria-describedby="_r_2_-description"
+          aria-invalid="false"
+          autocomplete="off"
+          class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+          id="_r_2_"
+          inputmode="decimal"
+          value="20"
+        />
+        <select
+          aria-label="Tax entry"
+          class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger max-w-28 pr-8"
+        >
+          <option
+            value="amount"
+          >
+            Amount
+          </option>
+          <option
+            value="percent"
+          >
+            Percent
+          </option>
+        </select>
+      </div>
+      <p
+        class="mt-1.5 text-sm text-muted"
+        id="_r_2_-description"
+      >
+        Domestic VAT: TRY 200.00. Airport charges not included.
+      </p>
+    </div>
+  </div>
+  <div>
+    <label
+      class="block font-semibold"
+      for="_r_3_"
+    >
+      Currency
+    </label>
+    <select
+      aria-invalid="false"
+      class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
+      id="_r_3_"
+    >
+      <option
+        value="TRY"
+      >
+        TRY Turkish Lira
+      </option>
+      <option
+        value="EUR"
+      >
+        EUR Euro
+      </option>
+    </select>
+  </div>
+  <div
+    class="grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+  >
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_4_"
+      >
+        Departure from
+      </label>
+      <select
+        aria-invalid="false"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
+        id="_r_4_"
+      >
+        <optgroup
+          label="Türkiye"
+        >
+          <option
+            value="Istanbul"
+          >
+            Istanbul
+          </option>
+        </optgroup>
+        <optgroup
+          label="International"
+        >
+          <option
+            value="London"
+          >
+            London
+          </option>
+        </optgroup>
+        <optgroup
+          label="Other: choose by time zone"
+        >
+          <option
+            value="Asia/Tokyo"
+          >
+            Asia/Tokyo
+          </option>
+        </optgroup>
+      </select>
+    </div>
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_5_"
+      >
+        Departure time
+      </label>
+      <input
+        aria-describedby="_r_5_-description"
+        aria-invalid="false"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+        id="_r_5_"
+        type="datetime-local"
+        value="2027-03-10T10:00"
+      />
+      <p
+        class="mt-1.5 text-sm text-muted"
+        id="_r_5_-description"
+      >
+        Local time at departure (UTC+3)
+      </p>
+    </div>
+  </div>
+  <button
+    class="h-13 w-full rounded-md bg-primary px-6 text-lg font-bold text-white outline-offset-3 outline-primary hover:bg-ink focus-visible:outline-3 disabled:opacity-60"
+    type="submit"
+  >
+    Calculate refund
+  </button>
+</form>
+`;
+
+exports[`snapshot: RefundForm, hatalı 1`] = `
+<form
+  class="mt-8 space-y-5"
+  novalidate=""
+>
+  <fieldset>
+    <legend
+      class="font-semibold"
+    >
+      Ticket type
+    </legend>
+    <div
+      class="mt-1.5 grid auto-cols-fr grid-flow-col gap-3"
+    >
+      <label
+        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+      >
+        <input
+          checked=""
+          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
+          name="_r_6_"
+          type="radio"
+        />
+        Promotional
+      </label>
+      <label
+        class="flex h-12 cursor-pointer items-center gap-2.5 rounded-md border border-field bg-white px-3 text-lg outline-primary hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+      >
+        <input
+          class="size-4 appearance-none rounded-full border-2 border-muted outline-none checked:border-5 checked:border-white"
+          name="_r_6_"
+          type="radio"
+        />
+        Full fare
+      </label>
+    </div>
+  </fieldset>
+  <div
+    class="grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+  >
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_7_"
+      >
+        Ticket fare
+      </label>
+      <input
+        aria-describedby="_r_7_-description"
+        aria-invalid="true"
+        autocomplete="off"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+        id="_r_7_"
+        inputmode="decimal"
+        value="1000"
+      />
+      <p
+        class="mt-1.5 text-sm font-semibold text-danger"
+        id="_r_7_-description"
+      >
+        Use digits, with a point for decimals. Example: 1,250.50
+      </p>
+    </div>
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_8_"
+      >
+        Taxes
+      </label>
+      <div
+        class="flex gap-2"
+      >
+        <input
+          aria-describedby="_r_8_-description"
+          aria-invalid="false"
+          autocomplete="off"
+          class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+          id="_r_8_"
+          inputmode="decimal"
+          value="20"
+        />
+        <select
+          aria-label="Tax entry"
+          class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger max-w-28 pr-8"
+        >
+          <option
+            value="amount"
+          >
+            Amount
+          </option>
+          <option
+            value="percent"
+          >
+            Percent
+          </option>
+        </select>
+      </div>
+      <p
+        class="mt-1.5 text-sm text-muted"
+        id="_r_8_-description"
+      >
+        Domestic VAT: TRY 200.00. Airport charges not included.
+      </p>
+    </div>
+  </div>
+  <div>
+    <label
+      class="block font-semibold"
+      for="_r_9_"
+    >
+      Currency
+    </label>
+    <select
+      aria-invalid="false"
+      class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
+      id="_r_9_"
+    >
+      <option
+        value="TRY"
+      >
+        TRY Turkish Lira
+      </option>
+      <option
+        value="EUR"
+      >
+        EUR Euro
+      </option>
+    </select>
+  </div>
+  <div
+    class="grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+  >
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_a_"
+      >
+        Departure from
+      </label>
+      <select
+        aria-invalid="false"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger pr-9"
+        id="_r_a_"
+      >
+        <optgroup
+          label="Türkiye"
+        >
+          <option
+            value="Istanbul"
+          >
+            Istanbul
+          </option>
+        </optgroup>
+        <optgroup
+          label="International"
+        >
+          <option
+            value="London"
+          >
+            London
+          </option>
+        </optgroup>
+        <optgroup
+          label="Other: choose by time zone"
+        >
+          <option
+            value="Asia/Tokyo"
+          >
+            Asia/Tokyo
+          </option>
+        </optgroup>
+      </select>
+    </div>
+    <div>
+      <label
+        class="block font-semibold"
+        for="_r_b_"
+      >
+        Departure time
+      </label>
+      <input
+        aria-describedby="_r_b_-description"
+        aria-invalid="true"
+        class="mt-1.5 h-12 w-full rounded-md border border-field bg-white px-3 text-lg tabular-nums outline-primary focus-visible:outline-3 aria-invalid:border-2 aria-invalid:border-danger"
+        id="_r_b_"
+        type="datetime-local"
+        value="2027-03-10T10:00"
+      />
+      <p
+        class="mt-1.5 text-sm font-semibold text-danger"
+        id="_r_b_-description"
+      >
+        Choose the departure date and time.
+      </p>
+    </div>
+  </div>
+  <p
+    class="rounded-md border-2 border-danger bg-white p-4 font-semibold text-danger"
+    role="alert"
+  >
+    The refund service could not be reached. Check your connection and try again.
+  </p>
+  <button
+    class="h-13 w-full rounded-md bg-primary px-6 text-lg font-bold text-white outline-offset-3 outline-primary hover:bg-ink focus-visible:outline-3 disabled:opacity-60"
+    type="submit"
+  >
+    Calculate refund
+  </button>
+</form>
+`;
+
+exports[`snapshot: RefundResult, boş 1`] = `
+<section
+  aria-live="polite"
+  class="flex min-h-160 min-w-0 flex-col overflow-hidden bg-dusk px-5 pt-6 pb-12 text-white sm:px-10 sm:pt-10 lg:px-14"
+>
+  <p
+    class="max-w-md text-2xl leading-snug"
+  >
+    Enter the ticket details. The refund amount and how long it stays valid will appear here.
+  </p>
+  <div
+    class="mt-10 flex flex-1 flex-col"
+  >
+    <div
+      class="relative min-h-80 sm:min-h-84 flex-1"
+    >
+      <div
+        aria-hidden="true"
+      >
+        <div
+          class="absolute inset-x-0 top-0 bg-runway"
+          style="height: 125%; clip-path: polygon(4.1% 100%, 23.6% 0, 44.4% 0, 63.9% 100%);"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+`;
+
+exports[`snapshot: RefundResult, kampanyalı 1`] = `
+<section
+  aria-live="polite"
+  class="flex min-h-160 min-w-0 flex-col overflow-hidden bg-dusk px-5 pt-6 pb-12 text-white sm:px-10 sm:pt-10 lg:px-14"
+>
+  <h2
+    class="text-xl"
+  >
+    Refund amount
+  </h2>
+  <div
+    class="@container"
+  >
+    <p
+      class="mt-1 leading-tight font-extrabold tracking-tight whitespace-nowrap tabular-nums"
+    >
+      TRY 700.00
+    </p>
+  </div>
+  <div
+    class="mt-4 grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(max-content,4fr)_5fr]"
+  >
+    <dl
+      class="grid grid-cols-[1fr_auto] content-start gap-x-4 gap-y-1 text-lg leading-snug tabular-nums"
+    >
+      <dt>
+        50% of the fare
+      </dt>
+      <dd
+        class="text-right"
+      >
+        TRY 500.00
+      </dd>
+      <dt>
+        All taxes
+      </dt>
+      <dd
+        class="text-right"
+      >
+        TRY 200.00
+      </dd>
+    </dl>
+    <div>
+      <p
+        class="text-lg"
+      >
+        Valid until:
+      </p>
+      <p
+        class="text-2xl leading-snug font-bold tabular-nums"
+      >
+        7 March 2027 at 10:00
+      </p>
+      <p
+        class="mt-1 text-dusk-muted"
+      >
+        Local time at departure (UTC+3). After that, only taxes will be refunded.
+      </p>
+    </div>
+  </div>
+  <h3
+    class="mt-6 mb-5 text-lg leading-snug sm:mt-8 sm:mb-7"
+  >
+    <span
+      class="font-bold"
+    >
+      5 days to departure.
+       
+    </span>
+    <span
+      class="text-dusk-muted"
+    >
+      Signs show the share of the fare refunded.
+    </span>
+  </h3>
+  <div
+    class="relative min-h-80 sm:min-h-84 flex-1"
+  >
+    <div
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-x-0 top-0 bg-runway"
+        style="height: 125%; clip-path: polygon(4.1% 100%, 23.6% 0, 44.4% 0, 63.9% 100%);"
+      />
+    </div>
+    <ol>
+      <li>
+        <div
+          class="absolute ml-3 translate-y-1/2 rounded-sm px-2 pt-1.5 pb-0.5 sm:ml-5 sm:px-3 text-dusk-muted"
+          style="left: 54.8%; bottom: 33.33333333333333%;"
+        >
+          <span
+            class="block leading-none font-extrabold tabular-nums"
+            style="font-size: 3rem;"
+          >
+            80%
+          </span>
+          <span
+            class="block text-sm leading-tight whitespace-nowrap tabular-nums"
+          >
+            Ended 3 Mar, 10:00
+          </span>
+        </div>
+        <span
+          aria-hidden="true"
+          class="absolute h-0.5 translate-y-1/2 bg-dusk-muted"
+          style="left: 16.666666666666668%; width: 34.66666666666666%; bottom: 55.55555555555557%;"
+        />
+        <span
+          class="absolute mr-2.5 translate-y-1/2 text-sm whitespace-nowrap text-dusk-muted"
+          style="right: 83.33333333333333%; bottom: 55.55555555555557%;"
+        >
+          7 days
+        </span>
+      </li>
+      <li
+        aria-current="step"
+      >
+        <div
+          class="absolute ml-3 translate-y-1/2 rounded-sm px-2 pt-1.5 pb-0.5 sm:ml-5 sm:px-3 bg-sign text-ink"
+          style="left: 48.857142857142854%; bottom: 71.42857142857144%;"
+        >
+          <span
+            class="block leading-none font-extrabold tabular-nums"
+            style="font-size: 2.142857142857143rem;"
+          >
+            50%
+          </span>
+          <span
+            class="block text-sm leading-tight whitespace-nowrap tabular-nums"
+          >
+            Until 7 Mar, 10:00
+          </span>
+        </div>
+        <span
+          aria-hidden="true"
+          class="absolute h-0.5 translate-y-1/2 bg-dusk-muted"
+          style="left: 21%; width: 26%; bottom: 83.33333333333334%;"
+        />
+        <span
+          class="absolute mr-2.5 translate-y-1/2 text-sm whitespace-nowrap text-dusk-muted"
+          style="right: 79%; bottom: 83.33333333333334%;"
+        >
+          72 hours
+        </span>
+      </li>
+      <li>
+        <div
+          class="absolute ml-3 translate-y-1/2 rounded-sm px-2 pt-1.5 pb-0.5 sm:ml-5 sm:px-3 text-white"
+          style="left: 45.55555555555556%; bottom: 92.59259259259261%;"
+        >
+          <span
+            class="block leading-none font-extrabold tabular-nums"
+            style="font-size: 1.6666666666666665rem;"
+          >
+            0%
+          </span>
+          <span
+            class="block text-sm leading-tight whitespace-nowrap tabular-nums"
+          >
+            Taxes only
+          </span>
+        </div>
+        <span
+          aria-hidden="true"
+          class="absolute h-0.5 translate-y-1/2 bg-dusk-muted"
+          style="left: 23.6%; width: 20.799999999999997%; bottom: 100%;"
+        />
+        <span
+          class="absolute mr-2.5 translate-y-1/2 text-sm whitespace-nowrap text-dusk-muted"
+          style="right: 76.4%; bottom: 100%;"
+        >
+          Departure
+        </span>
+      </li>
+    </ol>
+    <span
+      aria-hidden="true"
+      class="absolute -translate-x-1/2 translate-y-1/2 rounded-sm bg-sign px-2 pt-1 pb-0.5 text-sm leading-tight font-bold text-ink"
+      style="left: 34%; bottom: 71.42857142857144%;"
+    >
+      Now
+    </span>
+  </div>
+</section>
+`;
+
+exports[`snapshot: RefundResult, tam ücretli 1`] = `
+<section
+  aria-live="polite"
+  class="flex min-h-160 min-w-0 flex-col overflow-hidden bg-dusk px-5 pt-6 pb-12 text-white sm:px-10 sm:pt-10 lg:px-14"
+>
+  <h2
+    class="text-xl"
+  >
+    Refund amount
+  </h2>
+  <div
+    class="@container"
+  >
+    <p
+      class="mt-1 leading-tight font-extrabold tracking-tight whitespace-nowrap tabular-nums"
+    >
+      TRY 1,200.00
+    </p>
+  </div>
+  <div
+    class="mt-4 grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(max-content,4fr)_5fr]"
+  >
+    <dl
+      class="grid grid-cols-[1fr_auto] content-start gap-x-4 gap-y-1 text-lg leading-snug tabular-nums"
+    >
+      <dt>
+        Full fare
+      </dt>
+      <dd
+        class="text-right"
+      >
+        TRY 1,000.00
+      </dd>
+      <dt>
+        All taxes
+      </dt>
+      <dd
+        class="text-right"
+      >
+        TRY 200.00
+      </dd>
+    </dl>
+    <div>
+      <p
+        class="text-lg"
+      >
+        Full fare tickets are refunded in full, including taxes.
+      </p>
+    </div>
+  </div>
+  <h3
+    class="mt-6 mb-5 text-lg leading-snug sm:mt-8 sm:mb-7"
+  />
+  <div
+    class="relative min-h-80 sm:min-h-84 flex-1"
+  >
+    <div
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-x-0 top-0 bg-runway"
+        style="height: 125%; clip-path: polygon(4.1% 100%, 23.6% 0, 44.4% 0, 63.9% 100%);"
+      />
+    </div>
+    <div
+      class="absolute ml-3 translate-y-1/2 rounded-sm px-2 pt-1.5 pb-0.5 sm:ml-5 sm:px-3 bg-sign text-ink"
+      style="left: 51.93103448275862%; bottom: 51.72413793103448%;"
+    >
+      <span
+        class="block leading-none font-extrabold tabular-nums"
+        style="font-size: 2.586206896551724rem;"
+      >
+        100%
+      </span>
+      <span
+        class="block text-sm leading-tight whitespace-nowrap tabular-nums"
+      >
+        Not time limited
+      </span>
+    </div>
+  </div>
+</section>
+`;
+
+exports[`snapshot: Runway ışıkları 1`] = `"--------------WWWWWWWWWWWWWWWW------------WRWRRRRRRRRR"`;
