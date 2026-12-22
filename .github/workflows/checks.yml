@@ -1,15 +1,15 @@
 name: Checks
 
+# PR açılınca ve açık PR'a her yeni commit gelince çalışır; branch açmak veya push tek başına başlatmaz.
 on:
-  push:
-    branches: [main, develop, 'feature/**']
   pull_request:
+    branches: [main, develop]
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.event_name }}-${{ github.ref }}
+  group: checks-${{ github.ref }}
   cancel-in-progress: true
 
 env:
