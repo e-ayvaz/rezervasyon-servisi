@@ -1,3 +1,6 @@
+import { once } from 'node:events';
+import { connect } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readConfig } from '../../src/platform/config.ts';
@@ -26,7 +29,8 @@ for (const [name, headers] of invalidHeaders) {
   });
 }
 
-test('doğru anahtar kabul edilir', async () => {
+test('doğru anahtar kabul edilir; "bearer" küçük harfle de yazılabilir', async () => {
+  assert.equal((await send(buildApp({ apiToken }), { authorization: `bearer ${apiToken}` })).statusCode, 200);
   assert.equal((await send(buildApp({ apiToken }), valid)).statusCode, 200);
 });
 
@@ -59,7 +63,27 @@ test('/health anahtarsız ve sınırsız çalışır', async () => {
 
 test('ayarlar: anahtar yoksa veya kısaysa servis başlamaz, değer mesaja yazılmaz', () => {
   assert.throws(() => readConfig({}), /API_TOKEN/);
+  assert.throws(() => readConfig({ API_TOKEN: 'x'.repeat(31) }), /API_TOKEN/);
   assert.throws(() => readConfig({ API_TOKEN: 'kisa-gizli' }), (error: Error) => !error.message.includes('kisa-gizli'));
   assert.throws(() => readConfig({ API_TOKEN: apiToken, RATE_LIMIT_PER_MINUTE: '0' }), /RATE_LIMIT_PER_MINUTE/);
   assert.equal(readConfig({ API_TOKEN: apiToken }).rateLimitPerMinute, 60);
+});
+
+test('ayarlar: HOST boş veya tanımsızsa yalnız bu makine dinlenir', () => {
+  for (const env of [{}, { HOST: '' }]) assert.equal(readConfig({ API_TOKEN: apiToken, ...env }).host, '127.0.0.1');
+});
+
+test('gövdesini göndermeyen istek süre dolunca 408 ile kapatılır', async () => {
+  const app = buildApp({ apiToken, requestTimeoutMs: 200 });
+  await app.listen({ port: 0, host: '127.0.0.1' });
+  const socket = connect((app.server.address() as AddressInfo).port, '127.0.0.1');
+  try {
+    socket.write(`POST /v1/refund-preview HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${apiToken}\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{`);
+    const [reply] = await once(socket, 'data', { signal: AbortSignal.timeout(5000) });
+    assert.match(String(reply), /^HTTP\/1\.1 408 /);
+  } finally {
+    // Test kalırsa açık bağlantı kapanmayı bekletmesin.
+    socket.destroy();
+    await app.close();
+  }
 });

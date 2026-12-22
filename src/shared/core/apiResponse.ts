@@ -9,7 +9,7 @@ export type ErrorCode =
   | 'INTERNAL_ERROR' // 500
   | 'CONNECTION_ERROR'; // Yanıt alınamadı; API değil, istemci üretir
 
-/** Bütün uçların ortak yanıt zarfı. */
+/** `/v1` uçlarının ve bütün hataların ortak yanıt zarfı. `/health` zarf kullanmaz. */
 export type ApiError = { code: ErrorCode; message: string; field?: string };
 
 export type ApiResponse<T> = {
