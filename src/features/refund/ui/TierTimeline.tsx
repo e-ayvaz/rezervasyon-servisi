@@ -1,10 +1,11 @@
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
 import type { RefundPreview } from '../refund.contract.ts';
-import { formatPercent, formatShortInstant, formatThreshold } from './format.ts';
+import { formatPercent } from '../../../shared/extensions/amount.ts';
+import { formatShortInstant } from '../../../shared/extensions/dateTime.ts';
 import { MESSAGES } from './messages.ts';
 import { Runway } from './Runway.tsx';
 import { projectRunway } from './runwayProjection.ts';
-import { scheduleTiers } from './tierSchedule.ts';
+import { formatThreshold, scheduleTiers } from './tierSchedule.ts';
 import type { ScheduledTier } from './tierSchedule.ts';
 import { timelinePosition } from './timelinePosition.ts';
 

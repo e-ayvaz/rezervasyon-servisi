@@ -1,5 +1,7 @@
-import type { Locale } from '../../../shared/ui/locale.ts';
-import { formatAmount, formatPercent } from './format.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
+import { localToInstant } from '../../../shared/core/time.ts';
+import { formatAmount, formatPercent } from '../../../shared/extensions/amount.ts';
+import { formatUtcOffset } from '../../../shared/extensions/dateTime.ts';
 import { MESSAGES } from './messages.ts';
 import { parseAmount, taxAmount } from './parseForm.ts';
 import type { FormValues } from './parseForm.ts';
@@ -19,4 +21,16 @@ export function taxHint(form: FormValues, locale: Locale): string {
   const isDomesticDeparture = isDomestic(form.departureLocation);
   if (amount !== null) return messages.calculatedTax(formatAmount(amount, form.currency, locale), isDomesticDeparture && form.tax === DOMESTIC_VAT_PERCENT);
   return isDomesticDeparture ? messages.domesticVatHint(formatPercent(Number(DOMESTIC_VAT_PERCENT), locale)) : messages.taxPercentHint;
+}
+
+/** Kalkış saatinin hangi saate göre girildiği; tarih seçilince UTC farkı da görünür. */
+export function departureTimeHint(departureLocal: string, timeZone: string, locale: Locale): string {
+  const hint = MESSAGES[locale].departureTimeHint;
+  if (!departureLocal) return hint;
+  try {
+    return `${hint} (${formatUtcOffset(new Date(localToInstant(departureLocal, timeZone)), timeZone)})`;
+  } catch {
+    // Saat ileri alınırken atlanan saat: hatayı hesaplama sırasında API bildirir.
+    return hint;
+  }
 }

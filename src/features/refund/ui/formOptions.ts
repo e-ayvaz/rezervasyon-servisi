@@ -1,5 +1,5 @@
 import type { SelectGroup, SelectOption } from '../../../shared/ui/Select.tsx';
-import type { Locale } from '../../../shared/ui/locale.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
 import { DOMESTIC, INTERNATIONAL } from './departureLocations.ts';
 import type { DepartureLocation } from './departureLocations.ts';
 import { MESSAGES } from './messages.ts';

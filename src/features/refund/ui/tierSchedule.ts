@@ -1,4 +1,6 @@
 import type { RefundPreview } from '../refund.contract.ts';
+import type { Locale } from '../../../shared/core/locale.ts';
+import { formatUnit } from '../../../shared/extensions/duration.ts';
 
 export type ScheduledTier = {
   farePercent: number;
@@ -21,3 +23,7 @@ export function scheduleTiers({ tiers, farePercent, remainingHours, calculatedAt
     state: index < currentIndex ? 'past' : index === currentIndex ? 'current' : 'upcoming',
   }));
 }
+
+/** Kademe sınırı: "7 days", "72 hours". README'deki yazıma uyar. */
+export const formatThreshold = (hours: number, locale: Locale): string =>
+  hours % 24 === 0 && hours > 72 ? formatUnit(hours / 24, 'day', locale) : formatUnit(hours, 'hour', locale);
