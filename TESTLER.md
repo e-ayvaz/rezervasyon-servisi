@@ -50,7 +50,7 @@
 
 ## Testleri nasıl denetledim
 
-Aşağıdaki sayılar denemenin yapıldığı andaki test setine aittir. Teslimden önce aynı şeyi tekrar deneyen 83 test silindi.
+Aşağıdaki sayılar denemenin yapıldığı andaki test setine aittir. Teslimden önce aynı şeyi tekrar deneyen 83 test silindi; ardından koda bilerek 19 hata eklendi, kalan testler hepsini yakaladı.
 
 - İlk yazdığım kural testleri (o günkü 13 test) teslim alınan kodla çalıştırıldı: 7'si beklendiği gibi kaldı.
 - Koda bilerek 7 ayrı hata eklendi (UTC+2, `>=` yerine `>`, %75, 71 saat, vergisiz, yuvarlamasız, saat dilimi eksiz). O günkü kural kuruşa yuvarlıyordu; sonra kaldırıldı. Her birinde en az bir test kaldı.
