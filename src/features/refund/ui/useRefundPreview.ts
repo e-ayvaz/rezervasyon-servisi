@@ -70,7 +70,7 @@ export function useRefundPreview() {
     const response = await fetchRefundPreview(parsed.request);
     if (requestNo !== latestRequest.current) return;
     setIsPending(false);
-    if ('preview' in response) return setResult({ preview: response.preview, timeZone: resolveTimeZone(form.departureLocation) });
+    if ('data' in response) return setResult({ preview: response.data, timeZone: resolveTimeZone(form.departureLocation) });
     const keys = toErrorKeys(response.error);
     if ('fields' in keys) rejectFields(keys.fields);
     else setGeneralError(keys.general);

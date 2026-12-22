@@ -5,6 +5,7 @@ import { fareHint, taxHint } from '../../../../src/features/refund/ui/fieldHints
 import { departureTimeHint, formatAmount, formatDuration, formatInstant, formatPercent, formatShortInstant, formatThreshold } from '../../../../src/features/refund/ui/format.ts';
 import { MESSAGES } from '../../../../src/features/refund/ui/messages.ts';
 import { convertAmount, parseAmount, parseForm } from '../../../../src/features/refund/ui/parseForm.ts';
+import type { ErrorCode } from '../../../../src/shared/core/apiResponse.ts';
 import { toLocale } from '../../../../src/shared/ui/locale.ts';
 
 test('varsayılan dil İngilizcedir; kayıtlı Türkçe tercihi korunur, tanınmayan değer yok sayılır', () => {
@@ -51,15 +52,15 @@ test('hata, seçili dilden bağımsız bir anahtardır', () => {
   assert.deepEqual(parsed, { errors: { fare: 'amount', tax: 'percent', departureLocal: 'departureMissing' } });
 });
 
-const apiErrors: [code: string, field: string | undefined, expected: object][] = [
+const apiErrors: [code: ErrorCode, field: string | undefined, expected: object][] = [
   ['RATE_LIMITED', undefined, { general: 'rateLimited' }],
   ['AUTH_INVALID_TOKEN', undefined, { general: 'unauthorized' }],
   ['CONNECTION_ERROR', undefined, { general: 'connection' }],
   ['INTERNAL_ERROR', undefined, { general: 'unexpected' }],
-  ['toString', undefined, { general: 'unexpected' }],
+  ['toString' as ErrorCode, undefined, { general: 'unexpected' }],
   ['VALIDATION_FIELD_INVALID', 'bilinmeyen', { general: 'unexpected' }],
-  ['REFUND_INPUT_INVALID', 'departureLocal', { fields: { departureLocal: 'departureInvalid' } }],
-  ['REFUND_INPUT_INVALID', 'departureTimeZone', { fields: { departureLocation: 'invalid' } }],
+  ['INPUT_INVALID', 'departureLocal', { fields: { departureLocal: 'departureInvalid' } }],
+  ['INPUT_INVALID', 'departureTimeZone', { fields: { departureLocation: 'invalid' } }],
 ];
 for (const [code, field, expected] of apiErrors) {
   test(`API hatası ekran mesajına eşlenir: ${code} ${field ?? ''}`, () => assert.deepEqual(toErrorKeys({ code, message: 'x', ...(field && { field }) }), expected));

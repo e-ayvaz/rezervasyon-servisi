@@ -34,7 +34,7 @@ exports[`yanıt biçimi değişmedi (snapshot) 2`] = `
   "success": false,
   "data": null,
   "error": {
-    "code": "REFUND_INPUT_INVALID",
+    "code": "INPUT_INVALID",
     "message": "Bilinmeyen para birimi: \\"XYZ\\"",
     "field": "currency"
   },

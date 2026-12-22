@@ -1,7 +1,7 @@
 # Testler
 
 - `npm test`: iade kuralı, 63 test. Paket kurulumu gerektirmez.
-- `npm run test:all`: API ve arayüz mantığı dahil 180 test. Önce `npm ci`.
+- `npm run test:all`: API ve arayüz mantığı dahil 185 test. Önce `npm ci`.
 - `npm run check`: tip kontrolü, lint, bütün testler ve build.
 
 ## Değiştirdiğim
@@ -35,6 +35,7 @@
 | Eski arayüz (`src/iade.ts`): hazır testler, saat dilimi aktarımı, bilinmeyen tür | İngilizce modele geçişin dışarıdan görünen davranışı değiştirmemesi |
 | Güvenlik: eksik, yanlış ve yarım anahtar; istek sınırı; sahte IP başlığı; anahtarsız başlatma | Korumasız uç kalmaması ve sınırın aşılamaması |
 | Pist: kademe tarihleri, geçerli kademe, ışık renkleri | Ekrandaki tarih ve oranın API yanıtıyla aynı olması |
+| Ortak istek kodu: başarılı yanıt, API hatası, ağ hatası, JSON olmayan yanıt | Her serviste aynı hata davranışı; ekranın yanıtsız kalmaması |
 | Son geçerli an: o anda durur, 1 ms sonra silinir | Ekranda süresi geçmiş, yüksek tutar kalmaması |
 | Dil: varsayılan İngilizce, iki dilde tutar okuma, dil değişince tutarın korunması, hata kodlarının mesajlara eşlenmesi | Aynı yazımın iki dilde yanlış tutara dönüşmemesi |
 | Arayüz mantığı: Türkçe tutar okuma, kuruşa yukarı yuvarlama, satırların toplamı tutması, kalan süre, çizgideki yer | Yanlış okunan veya yanlış gösterilen tutar |

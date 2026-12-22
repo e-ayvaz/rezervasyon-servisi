@@ -10,7 +10,7 @@ export function registerErrorHandler(app: FastifyInstance, now: () => Date): voi
 
   app.setErrorHandler((error: Error & { statusCode?: number; validation?: unknown[] }, request, response) => {
     if (error instanceof InvalidInputError) {
-      return response.code(422).send(errorResponse(request.id, now(), { code: 'REFUND_INPUT_INVALID', message: error.message, field: error.field }));
+      return response.code(422).send(errorResponse(request.id, now(), { code: 'INPUT_INVALID', message: error.message, field: error.field }));
     }
     if (error.validation) {
       const first = error.validation[0] as { instancePath?: string; params?: { missingProperty?: string; additionalProperty?: string } };
